@@ -1,83 +1,77 @@
-# Docker Production Deployment & GitHub Actions CI/CD Guide
+# Zero-Code Server Deployment Guide (Pure Cloud Docker Image via GHCR)
 
-Using **Docker & Docker Compose** provides **100% complete container isolation**. It does not install Node.js on your host OS and **cannot conflict with any other application** on your server.
+In this setup, **NO SOURCE CODE EVER TOUCHES YOUR SERVER**.
 
----
-
-## 1. Why Docker Makes Your Server 100% Safe
-
-1. **Complete Sandbox Isolation:** Node.js, packages, and code run entirely inside the `autoposter-app` Docker container. No global system libraries or Node versions on your server are ever touched.
-2. **Dedicated Port Mapping (`5005:5005`):** Only port `5005` is mapped to your host. It will never collide with ports 80, 443, 3000, 8080, etc.
-3. **Automatic Restart:** Container has `restart: unless-stopped` enabled, so if your server reboots, Autoposter boots back up automatically.
-4. **Persistent Storage:** Uploaded featured images are persisted in `./uploads` so they are safe during rebuilds.
-5. **Disk Cleanliness:** The deployment script automatically runs `docker image prune -f` after each update to prevent disk buildup.
+* **Local Machine / GitHub:** Holds your source code, branches, and edits.
+* **GitHub Cloud:** Compiles the React Vite frontend and builds the Docker container in the cloud.
+* **Your Production Server:** Holds **0 lines of code**. It only pulls the compiled, running Docker image from GitHub Container Registry (`ghcr.io`).
 
 ---
 
-## 2. One-Time Server Setup (Takes 2 Minutes)
+## 1. Why This Is the Most Secure Architecture
 
-On your server, run:
+1. **Zero Source Code on Server:** If anyone accesses your server, there are no repository files, no `.jsx`, no `.js`, and no git history.
+2. **Zero Pollution of Server:** No Node.js or npm packages are installed on your server host.
+3. **Zero Conflict With Existing Apps:** Autoposter runs completely isolated in Docker mapped to port `5005`.
+4. **Automated via GitHub Actions:** Every `git push origin main` automatically compiles in GitHub's cloud and restarts the container on your server.
+
+---
+
+## 2. One-Time Server Setup (Takes 60 Seconds)
+
+You do **NOT** need to clone any git repository on your server.
+
+Simply SSH into your server and run:
 
 ```bash
-# 1. Create app folder and clone your repository
-sudo mkdir -p /var/www/autoposter
+# 1. Create the isolated folder
+sudo mkdir -p /var/www/autoposter/uploads
 sudo chown -R $USER:$USER /var/www/autoposter
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git /var/www/autoposter
-cd /var/www/autoposter
 
 # 2. Create the server environment file
-cat << 'EOF' > server/.env
+cat << 'EOF' > /var/www/autoposter/.env
 PORT=5005
 NODE_ENV=production
 MONGO_URI=your_mongodb_atlas_connection_string
-ENCRYPTION_SECRET=your_encryption_secret_key
+ENCRYPTION_SECRET=d8a4f91e3b6241a798c11e74f5a892b1
 GEMINI_API_KEY=your_gemini_api_key_here
 EOF
-
-# 3. Start the Docker container for the first time
-docker compose up -d --build
 ```
 
-Verify it is running:
-```bash
-docker ps
-# You will see: autoposter-app (0.0.0.0:5005->5005/tcp)
-```
+That is **ALL** that is needed on your server!
 
 ---
 
 ## 3. GitHub Secrets Configuration (For Automated CI/CD)
 
-Go to your repository on GitHub:
+Go to your GitHub repository:  
 **Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret**
 
-Add these secrets:
+Add these 4 secrets:
 
 | Secret Name | Value | Description |
 | :--- | :--- | :--- |
 | `SERVER_HOST` | `123.45.67.89` | Your server's public IP address or domain |
 | `SERVER_USER` | `ubuntu` or `root` | Your SSH user |
-| `SERVER_SSH_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----...` | Your private SSH key with server access |
-| `SERVER_PORT` | `22` | SSH port (optional, default 22) |
+| `SERVER_SSH_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----...` | Your private SSH key (must have access to the server) |
 | `SERVER_APP_DIR` | `/var/www/autoposter` | Target path on server (default `/var/www/autoposter`) |
 
 ---
 
-## 4. How Automated Deployment Works
+## 4. How Deployment Works
 
-From now on, you **never** need to touch the server manually:
+Every time you push code from your local machine:
+```bash
+git add .
+git commit -m "Your update"
+git push origin main
+```
 
-1. Edit your code locally on your computer.
-2. Push to GitHub:
-   ```bash
-   git add .
-   git commit -m "New update"
-   git push origin main
-   ```
-3. **GitHub Actions automatically:**
-   - Connects to your server via SSH.
-   - Pulls the latest commits.
-   - Rebuilds the Docker container (`docker compose build`).
-   - Restarts the container with zero downtime (`docker compose up -d`).
-   - Cleans up dangling images (`docker image prune -f`).
-   - All other applications on the server keep running without any interruption!
+**GitHub Actions automatically:**
+1. Spins up an Ubuntu runner in GitHub's cloud.
+2. Compiles your React Vite frontend and builds the production Docker image.
+3. Pushes the Docker image to GitHub Container Registry (`ghcr.io`).
+4. Connects to your server via SSH.
+5. Downloads **only the compiled Docker image** and starts it on port `5005`.
+6. Prunes old images to save hard drive space.
+7. **No code files are ever copied to your server!**
