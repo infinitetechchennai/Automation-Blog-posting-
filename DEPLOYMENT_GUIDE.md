@@ -1,77 +1,63 @@
-# Zero-Code Server Deployment Guide (Pure Cloud Docker Image via GHCR)
+# 100% Automated Zero-Touch Production Deployment
 
-In this setup, **NO SOURCE CODE EVER TOUCHES YOUR SERVER**.
+With this updated workflow, **you never have to SSH into the server to create `.env` files or clone any code!**
 
-* **Local Machine / GitHub:** Holds your source code, branches, and edits.
-* **GitHub Cloud:** Compiles the React Vite frontend and builds the Docker container in the cloud.
-* **Your Production Server:** Holds **0 lines of code**. It only pulls the compiled, running Docker image from GitHub Container Registry (`ghcr.io`).
+GitHub Actions automatically writes your `.env` on the server using your **GitHub Secrets**, pulls the pre-built Docker container, and restarts it on port `5005`.
 
 ---
 
-## 1. Why This Is the Most Secure Architecture
+## 1. The GitHub Secrets You Need to Add
 
-1. **Zero Source Code on Server:** If anyone accesses your server, there are no repository files, no `.jsx`, no `.js`, and no git history.
-2. **Zero Pollution of Server:** No Node.js or npm packages are installed on your server host.
-3. **Zero Conflict With Existing Apps:** Autoposter runs completely isolated in Docker mapped to port `5005`.
-4. **Automated via GitHub Actions:** Every `git push origin main` automatically compiles in GitHub's cloud and restarts the container on your server.
+In your GitHub repository:  
+👉 **Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret**
+
+Add these secrets:
+
+| Secret Name | What Value to Put |
+| :--- | :--- |
+| `SERVER_HOST` | Your server's public IP address |
+| `SERVER_USER` | Your SSH username (`ubuntu` or `root`) |
+| `SERVER_SSH_KEY` | Your private SSH key (must have access to the server) |
+| `SERVER_APP_DIR` | `/var/www/autoposter` *(optional, defaults to this automatically)* |
+| `MONGO_URI` | Your MongoDB Atlas connection string |
+| `ENCRYPTION_SECRET` | Your 32-character encryption secret |
+| `GEMINI_API_KEY` | Your Gemini API key from Google AI Studio |
 
 ---
 
-## 2. One-Time Server Setup (Takes 60 Seconds)
+## 2. How the `.env` Is Generated Automatically
 
-You do **NOT** need to clone any git repository on your server.
-
-Simply SSH into your server and run:
+Inside `.github/workflows/deploy.yml`, GitHub Actions runs this command on your server automatically during deployment:
 
 ```bash
-# 1. Create the isolated folder
-sudo mkdir -p /var/www/autoposter/uploads
-sudo chown -R $USER:$USER /var/www/autoposter
-
-# 2. Create the server environment file
-cat << 'EOF' > /var/www/autoposter/.env
+cat << 'EOF' > "$APP_DIR/.env"
 PORT=5005
 NODE_ENV=production
-MONGO_URI=your_mongodb_atlas_connection_string
-ENCRYPTION_SECRET=d8a4f91e3b6241a798c11e74f5a892b1
-GEMINI_API_KEY=your_gemini_api_key_here
+MONGO_URI=${{ secrets.MONGO_URI }}
+ENCRYPTION_SECRET=${{ secrets.ENCRYPTION_SECRET }}
+GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
 EOF
 ```
 
-That is **ALL** that is needed on your server!
+* You **never** have to log in to the server manually.
+* If you ever want to change your Gemini key or MongoDB URI, you just edit the Secret in GitHub, and your next deployment updates the server automatically!
 
 ---
 
-## 3. GitHub Secrets Configuration (For Automated CI/CD)
+## 3. How to Deploy
 
-Go to your GitHub repository:  
-**Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret**
-
-Add these 4 secrets:
-
-| Secret Name | Value | Description |
-| :--- | :--- | :--- |
-| `SERVER_HOST` | `123.45.67.89` | Your server's public IP address or domain |
-| `SERVER_USER` | `ubuntu` or `root` | Your SSH user |
-| `SERVER_SSH_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----...` | Your private SSH key (must have access to the server) |
-| `SERVER_APP_DIR` | `/var/www/autoposter` | Target path on server (default `/var/www/autoposter`) |
-
----
-
-## 4. How Deployment Works
-
-Every time you push code from your local machine:
+Whenever you make any changes locally, just push to GitHub:
 ```bash
 git add .
-git commit -m "Your update"
+git commit -m "Update app"
 git push origin main
 ```
 
-**GitHub Actions automatically:**
-1. Spins up an Ubuntu runner in GitHub's cloud.
-2. Compiles your React Vite frontend and builds the production Docker image.
-3. Pushes the Docker image to GitHub Container Registry (`ghcr.io`).
-4. Connects to your server via SSH.
-5. Downloads **only the compiled Docker image** and starts it on port `5005`.
-6. Prunes old images to save hard drive space.
-7. **No code files are ever copied to your server!**
+**GitHub Actions will:**
+1. Compile the React client and build the Docker image in GitHub's cloud.
+2. Push the image to GitHub Container Registry.
+3. SSH into your server.
+4. Auto-generate the `/var/www/autoposter/.env` file with your credentials.
+5. Pull the Docker container and start it on port `5005`.
+6. Prune old images to protect your disk space.
+7. Keep all your other server applications running untouched with zero downtime!

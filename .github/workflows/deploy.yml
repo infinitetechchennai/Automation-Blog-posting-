@@ -52,7 +52,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   # ========================================================
-  # JOB 2: Deploy to Server (Pulls ONLY Compiled Docker Image)
+  # JOB 2: Deploy to Server (Automated .env + Docker Container)
   # ========================================================
   deploy-to-server:
     name: Run Container on Server (Zero Code on Server)
@@ -67,52 +67,57 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || 22 }}
           script_stop: true
-          envs: IMAGE_TAG
           script: |
-            echo "🚀 Starting Secure Container Deployment (No Code on Server)..."
+            echo "🚀 Starting Automated Deployment for Autoposter..."
             
-            # Setup isolated directory on server
+            # 1. Setup isolated directory on server
             APP_DIR="${{ secrets.SERVER_APP_DIR || '/var/www/autoposter' }}"
             mkdir -p "$APP_DIR/uploads"
             cd "$APP_DIR" || exit 1
             
+            # 2. Automatically generate server .env from GitHub Secrets
+            echo "🔐 Writing production .env from GitHub Secrets..."
+            cat << 'EOF' > "$APP_DIR/.env"
+            PORT=5005
+            NODE_ENV=production
+            MONGO_URI=${{ secrets.MONGO_URI }}
+            ENCRYPTION_SECRET=${{ secrets.ENCRYPTION_SECRET }}
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+            EOF
+            
+            # Clean up leading indentation from the generated .env file
+            sed -i 's/^[ \t]*//' "$APP_DIR/.env"
+            
             IMAGE_TAG="${{ needs.build-and-push.outputs.image_tag }}"
             echo "📦 Target Docker Image: $IMAGE_TAG"
             
-            # Authenticate with GitHub Container Registry on server
+            # 3. Authenticate with GitHub Container Registry on server
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             
-            # Pull pre-compiled Docker image from GitHub Cloud
+            # 4. Pull pre-compiled Docker image from GitHub Cloud
             echo "⬇️ Pulling latest compiled image from GitHub..."
             docker pull "$IMAGE_TAG"
             
-            # Stop & remove old container if it exists
+            # 5. Stop & remove old container if running
             echo "🛑 Refreshing container..."
             docker stop autoposter-app 2>/dev/null || true
             docker rm autoposter-app 2>/dev/null || true
             
-            # Run the pre-built container (isolated on port 5005)
-            # If server has .env in $APP_DIR/.env, it uses it; otherwise passes defaults
-            ENV_FLAG=""
-            if [ -f "$APP_DIR/.env" ]; then
-              ENV_FLAG="--env-file $APP_DIR/.env"
-            fi
-            
+            # 6. Run the new container (isolated on port 5005 with .env)
+            echo "🐳 Starting autoposter-app container on port 5005..."
             docker run -d \
               --name autoposter-app \
               --restart unless-stopped \
               -p 5005:5005 \
               -v "$APP_DIR/uploads":/app/server/public/uploads \
-              -e NODE_ENV=production \
-              -e PORT=5005 \
-              $ENV_FLAG \
+              --env-file "$APP_DIR/.env" \
               "$IMAGE_TAG"
             
-            # Clean up old unused images to save disk space
+            # 7. Clean up old unused images to save disk space
             docker image prune -f
             
-            # Check running status
+            # 8. Check running status
             echo "🔍 Verifying running container..."
             docker ps --filter "name=autoposter-app"
             
-            echo "✅ Deployment Successful! Zero source code exists on your server. Only the container is running."
+            echo "✅ Deployment Successful! Zero source code exists on your server. Container is live on port 5005."
