@@ -25,9 +25,9 @@ jobs:
       - name: Set Image Tag
         id: image-info
         run: |
-          # Lowercase the repository owner and name for Docker compatibility
-          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          IMAGE="ghcr.io/${REPO_LOWER}:latest"
+          # Lowercase owner and use clean valid image name 'autoposter' (avoids trailing hyphens from repo name)
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/${OWNER_LOWER}/autoposter:latest"
           echo "image_tag=${IMAGE}" >> $GITHUB_OUTPUT
           echo "Building image: ${IMAGE}"
 
