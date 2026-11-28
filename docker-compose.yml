@@ -1,0 +1,22 @@
+services:
+  autoposter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autoposter-app
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    env_file:
+      - ./server/.env
+    environment:
+      - NODE_ENV=production
+      - PORT=5005
+    volumes:
+      # Persist custom image uploads outside the container
+      - ./uploads:/app/server/public/uploads
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
