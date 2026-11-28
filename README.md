@@ -1,4 +1,4 @@
-# wp-autoflow ⚡  
+# wp-autoflow ⚡   
  
 > Production-ready full-stack WordPress AI SEO publisher and scheduler built with **React (Vite + Tailwind CSS)** and **Node.js (Express + Mongoose + AES-256 Crypto)**.
 
