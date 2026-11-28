@@ -355,6 +355,22 @@ async function upsertScheduledPost(site, postJob, mode = 'future') {
     }
   }
 
+  // 4. Ensure CTA buttons always have bright white text immune to WordPress theme CSS overrides
+  cleanContent = cleanContent.replace(
+    /(<a[^>]*background(?:-color)?:\s*#2563eb[^>]*>)([\s\S]*?)(<\/a>)/gi,
+    (match, openTag, innerText, closeTag) => {
+      let newOpenTag = openTag;
+      if (!newOpenTag.includes('color: #ffffff !important')) {
+        newOpenTag = newOpenTag.replace(/color:\s*[^;"]+;?/i, 'color: #ffffff !important;');
+      }
+      if (!innerText.includes('color: #ffffff !important')) {
+        const cleanInner = innerText.replace(/<\/?span[^>]*>/gi, '').trim();
+        return `${newOpenTag}<span style="color: #ffffff !important; text-decoration: none !important; font-weight: 700 !important;">${cleanInner}</span>${closeTag}`;
+      }
+      return match;
+    }
+  );
+
   // Also persist clean in-body image URL back to postJob
   postJob.htmlContent = cleanContent;
   try { await postJob.save(); } catch (sErr) {}
