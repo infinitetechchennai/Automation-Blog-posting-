@@ -21,6 +21,7 @@ import {
   Calendar,
   X
 } from 'lucide-react';
+import { formatDualTime } from '../utils/timetableScheduler';
 
 export default function DashboardQueue({ 
   jobs, 
@@ -365,19 +366,23 @@ export default function DashboardQueue({
 
                       <td className="p-3.5 text-slate-600" onClick={(e) => e.stopPropagation()}>
                         {job.scheduledAtUtc ? (
-                          <div className="flex items-center justify-between gap-2 max-w-[200px]">
+                          <div className="flex items-center justify-between gap-2 max-w-[220px]">
                             <div>
-                              <div className="font-medium text-slate-800 text-xs">
-                                {new Date(job.scheduledAtUtc).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}{' '}
-                                {new Date(job.scheduledAtUtc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              <div className="font-semibold text-slate-800 text-xs flex items-center gap-1">
+                                <span>🇮🇳</span>
+                                <span>{formatDualTime(job.scheduledAtUtc).ist}</span>
                               </div>
-                              <div className="text-[10px] font-mono text-teal-700">
+                              <div className="text-[11px] font-medium text-blue-700 flex items-center gap-1 mt-0.5">
+                                <span>🇺🇸</span>
+                                <span>{formatDualTime(job.scheduledAtUtc).usEt}</span>
+                              </div>
+                              <div className="text-[10px] font-mono text-slate-400 mt-0.5">
                                 {new Date(job.scheduledAtUtc).toISOString().slice(0, 16).replace('T', ' ')} UTC
                               </div>
                             </div>
                             <button
                               onClick={() => handleOpenQuickSchedule(job)}
-                              className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-teal-700 transition"
+                              className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-teal-700 transition shrink-0"
                               title="Edit Schedule Timing"
                             >
                               <Edit2 className="w-3.5 h-3.5" />

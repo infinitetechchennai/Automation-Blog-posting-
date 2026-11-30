@@ -40,7 +40,7 @@ export const WEEKLY_TIMETABLE_PRESETS = {
   usa: {
     id: 'usa',
     name: 'USA Audience Focus (ET Peak converted to IST)',
-    shortName: 'USA Audience (ET)',
+    shortName: 'USA Audience (ET + IST)',
     badge: 'US Prime',
     description: 'Aligned with US East Coast peak business hours (8 AM - 3 PM ET), scheduling in Indian evening & night.',
     days: {
@@ -52,8 +52,101 @@ export const WEEKLY_TIMETABLE_PRESETS = {
       5: { name: 'Friday', slots: ['19:00'], note: 'US 8:30 AM ET morning' },
       6: { name: 'Saturday', slots: ['19:30'], note: 'US 9:00 AM ET casual weekend' },
     }
+  },
+  dual_prime: {
+    id: 'dual_prime',
+    name: '24h Dual Prime (Both USA Day + India Day Active)',
+    shortName: 'Dual Prime (India + USA All-Day)',
+    badge: '24h Global',
+    description: 'Publishes during BOTH Indian business hours (10:30 AM & 1:30 PM IST) AND US peak business hours (7:30 PM & 10:30 PM IST = 9:00 AM & 12:00 PM ET).',
+    days: {
+      0: { name: 'Sunday', slots: ['11:00', '19:30'], note: 'India morning read + US Sun 9 AM ET' },
+      1: { name: 'Monday', slots: ['10:30', '19:30', '22:30'], note: 'India 10:30 AM + US 9:00 AM & 12:00 PM ET' },
+      2: { name: 'Tuesday', slots: ['10:30', '13:30', '19:30', '22:30'], note: 'Peak 4-Slot: India morning/lunch + US morning/lunch' },
+      3: { name: 'Wednesday', slots: ['10:30', '13:30', '19:30', '22:30'], note: 'Peak 4-Slot: India morning/lunch + US morning/lunch' },
+      4: { name: 'Thursday', slots: ['10:30', '13:30', '19:30', '22:30'], note: 'Peak 4-Slot: India morning/lunch + US morning/lunch' },
+      5: { name: 'Friday', slots: ['10:30', '19:00'], note: 'India morning catchup + US 8:30 AM ET' },
+      6: { name: 'Saturday', slots: ['11:30', '20:00'], note: 'Weekend casual scrolling (India & US)' },
+    }
   }
 };
+
+/**
+ * Formats a Date object or ISO string into exact 🇮🇳 IST and 🇺🇸 US Eastern (ET) representations.
+ */
+export function formatDualTime(dateOrIso) {
+  if (!dateOrIso) return { ist: '—', usEt: '—', formatted: '—', shortIst: '', shortUsEt: '' };
+  const d = new Date(dateOrIso);
+  if (isNaN(d.getTime())) return { ist: '—', usEt: '—', formatted: '—', shortIst: '', shortUsEt: '' };
+
+  const istTime = d.toLocaleTimeString('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+  const istDate = d.toLocaleDateString('en-US', {
+    timeZone: 'Asia/Kolkata',
+    month: 'short',
+    day: 'numeric'
+  });
+
+  const usTime = d.toLocaleTimeString('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+  const usDate = d.toLocaleDateString('en-US', {
+    timeZone: 'America/New_York',
+    month: 'short',
+    day: 'numeric'
+  });
+
+  return {
+    ist: `${istDate}, ${istTime} IST`,
+    usEt: `${usDate}, ${usTime} ET`,
+    shortIst: `${istTime} IST`,
+    shortUsEt: `${usTime} ET`,
+    formatted: `${istDate} ${istTime} IST (🇺🇸 ${usTime} ET)`
+  };
+}
+
+/**
+ * Converts a 24-hr time slot string (e.g. "19:30") assumed in IST to a dual "7:30 PM IST (🇺🇸 9:00 AM ET)" string.
+ */
+export function convertSlotToDualString(timeStr) {
+  if (!timeStr || !timeStr.includes(':')) return timeStr;
+  const parts = timeStr.trim().split(':');
+  const hh = Number(parts[0]);
+  const mm = Number(parts[1]);
+  if (isNaN(hh) || isNaN(mm)) return timeStr;
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const iso = `${year}-${month}-${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00+05:30`;
+  const d = new Date(iso);
+
+  if (isNaN(d.getTime())) return timeStr;
+
+  const istTime = d.toLocaleTimeString('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  const usTime = d.toLocaleTimeString('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  return `${istTime} IST (🇺🇸 ${usTime} ET)`;
+}
 
 /**
  * Generate sequential schedule dates for an array of items according to a weekly timetable.
@@ -97,12 +190,18 @@ export function calculateTimetableSlots(count, startDateTime, customTimetable = 
 
           const timeLabel = slotDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           const dateLabel = slotDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+          const dual = formatDualTime(slotDate);
 
           results.push({
             localIso,
             dayName: dayConfig.name,
             dateLabel,
             timeLabel,
+            istLabel: dual.ist,
+            usEtLabel: dual.usEt,
+            shortIst: dual.shortIst,
+            shortUsEt: dual.shortUsEt,
+            dualLabel: dual.formatted,
             note: dayConfig.note || '',
             timestamp: slotDate.getTime()
           });

@@ -29,6 +29,7 @@ import {
   Sparkles,
   Upload
 } from 'lucide-react';
+import { formatDualTime } from '../utils/timetableScheduler';
 
 export default function PostPreviewModal({ isOpen, onClose, job, onSave, onSchedule, onUnschedule }) {
   if (!isOpen || !job) return null;
@@ -859,6 +860,15 @@ export default function PostPreviewModal({ isOpen, onClose, job, onSave, onSched
                     onChange={(e) => setScheduledLocal(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900 shadow-2xs font-medium"
                   />
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                    <span className="text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      🇮🇳 {formatDualTime(scheduledLocal).ist}
+                    </span>
+                    <span className="text-slate-400">↔</span>
+                    <span className="text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      🇺🇸 {formatDualTime(scheduledLocal).usEt}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Quick Presets */}

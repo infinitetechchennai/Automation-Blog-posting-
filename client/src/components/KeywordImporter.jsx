@@ -16,6 +16,7 @@ import {
   Edit2
 } from 'lucide-react';
 import WeeklyTimetableSelector from './WeeklyTimetableSelector';
+import { formatDualTime } from '../utils/timetableScheduler';
 
 export default function KeywordImporter({ sites, templates, onImportSuccess, onNavigateSites }) {
   const [keywordText, setKeywordText] = useState('');
@@ -360,7 +361,7 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                           <th className="p-2.5 w-10 text-center font-semibold">#</th>
                           <th className="p-2.5 font-semibold">Keyword / Topic</th>
                           <th className="p-2.5 font-semibold">Audience Peak Slot</th>
-                          <th className="p-2.5 text-right font-semibold">Scheduled Date & Time (Local)</th>
+                          <th className="p-2.5 text-right font-semibold">Scheduled Date & Time (🇮🇳 IST / 🇺🇸 US ET)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -379,35 +380,47 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                               </td>
                               <td className="p-2.5">
                                 {slotMeta ? (
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">
-                                      {slotMeta.dayName}
-                                    </span>
-                                    <span className="text-[11px] text-slate-500 truncate max-w-[200px]" title={slotMeta.note}>
-                                      {slotMeta.note}
-                                    </span>
+                                  <div className="flex flex-col gap-0.5">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">
+                                        {slotMeta.dayName}
+                                      </span>
+                                      <span className="text-[11px] text-slate-500 truncate max-w-[200px]" title={slotMeta.note}>
+                                        {slotMeta.note}
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] text-teal-800 font-mono font-medium">
+                                      {slotMeta.dualLabel}
+                                    </div>
                                   </div>
                                 ) : (
                                   <span className="text-slate-400 text-[11px]">—</span>
                                 )}
                               </td>
                               <td className="p-2.5 text-right">
-                                <div className="inline-flex items-center gap-1.5">
-                                  <input
-                                    type="datetime-local"
-                                    value={slotIso}
-                                    onChange={(e) => handleCustomTimingChange(idx, e.target.value)}
-                                    className={`px-2 py-1 text-xs rounded-lg border focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono ${
-                                      isCustomEdited 
-                                        ? 'border-teal-500 bg-teal-50 text-teal-900 font-semibold' 
-                                        : 'border-slate-200 bg-white text-slate-700'
-                                    }`}
-                                  />
-                                  {isCustomEdited && (
-                                    <span className="text-[10px] text-teal-700 font-bold px-1.5 py-0.5 bg-teal-100 rounded">
-                                      Custom
-                                    </span>
-                                  )}
+                                <div className="flex flex-col items-end gap-1">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <input
+                                      type="datetime-local"
+                                      value={slotIso}
+                                      onChange={(e) => handleCustomTimingChange(idx, e.target.value)}
+                                      className={`px-2 py-1 text-xs rounded-lg border focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono ${
+                                        isCustomEdited 
+                                          ? 'border-teal-500 bg-teal-50 text-teal-900 font-semibold' 
+                                          : 'border-slate-200 bg-white text-slate-700'
+                                      }`}
+                                    />
+                                    {isCustomEdited && (
+                                      <span className="text-[10px] text-teal-700 font-bold px-1.5 py-0.5 bg-teal-100 rounded">
+                                        Custom
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                                    <span className="text-teal-800 font-semibold">🇮🇳 {formatDualTime(slotIso).ist}</span>
+                                    <span className="text-slate-300">•</span>
+                                    <span className="text-blue-700 font-semibold">🇺🇸 {formatDualTime(slotIso).usEt}</span>
+                                  </div>
                                 </div>
                               </td>
                             </tr>

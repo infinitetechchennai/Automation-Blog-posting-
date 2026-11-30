@@ -14,7 +14,7 @@ import {
   Info,
   Edit2
 } from 'lucide-react';
-import { WEEKLY_TIMETABLE_PRESETS, calculateTimetableSlots } from '../utils/timetableScheduler';
+import { WEEKLY_TIMETABLE_PRESETS, calculateTimetableSlots, formatDualTime, convertSlotToDualString } from '../utils/timetableScheduler';
 
 export default function WeeklyTimetableSelector({
   itemCount,
@@ -182,7 +182,7 @@ export default function WeeklyTimetableSelector({
         <div className="space-y-3">
           
           {/* Audience Preset Selector Pills */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {Object.values(WEEKLY_TIMETABLE_PRESETS).map(preset => {
               const isSelected = activePresetId === preset.id;
               return (
@@ -216,7 +216,7 @@ export default function WeeklyTimetableSelector({
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-teal-600" />
-                Schedule Starting From (Local Time)
+                Schedule Starting From (Local / IST)
               </label>
               <input
                 type="datetime-local"
@@ -224,19 +224,25 @@ export default function WeeklyTimetableSelector({
                 onChange={(e) => onStartDateTimeChange(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-slate-800"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
-                Posts sequentially fill the next available peak slots from this date forward.
-              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-medium">
+                <span className="text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200 font-mono">
+                  🇮🇳 {formatDualTime(startDateTime).ist}
+                </span>
+                <span className="text-slate-400">↔</span>
+                <span className="text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 font-mono">
+                  🇺🇸 {formatDualTime(startDateTime).usEt}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-col justify-center">
               <div className="text-xs text-slate-700 font-medium bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
                 <div className="flex items-center gap-1.5 text-teal-800 font-bold">
                   <Globe2 className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Target Overlap Audience:</span>
+                  <span>Target Audience Alignment:</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-snug">
-                  {activePreset.name} (Mon-Fri 6:30–9:30 PM IST captures India active hours + US 8:00–11:00 AM ET morning peak).
+                  {activePreset.name}: {activePreset.description}
                 </p>
               </div>
             </div>
@@ -298,18 +304,35 @@ export default function WeeklyTimetableSelector({
                       </div>
 
                       {isActive ? (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={slotsString}
-                            onChange={(e) => handleDaySlotsChange(dayIdx, e.target.value)}
-                            placeholder="e.g. 19:00, 22:30"
-                            className="w-full px-2.5 py-1 text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50/50 focus:bg-white"
-                          />
-                          <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-2 py-1 rounded border border-teal-200 shrink-0">
-                            {day.slots.length} {day.slots.length === 1 ? 'Slot' : 'Slots'}
-                          </span>
-                        </div>
+                        <>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={slotsString}
+                              onChange={(e) => handleDaySlotsChange(dayIdx, e.target.value)}
+                              placeholder="e.g. 19:00, 22:30"
+                              className="w-full px-2.5 py-1 text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50/50 focus:bg-white"
+                            />
+                            <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-2 py-1 rounded border border-teal-200 shrink-0">
+                              {day.slots.length} {day.slots.length === 1 ? 'Slot' : 'Slots'}
+                            </span>
+                          </div>
+                          {day.slots.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {day.slots.map((s, sIdx) => {
+                                const dual = convertSlotToDualString(s);
+                                const usPart = dual.includes('(🇺🇸 ') ? dual.split('(🇺🇸 ')[1].replace(')', '') : '';
+                                return (
+                                  <span key={sIdx} className="text-[10px] font-mono bg-slate-50 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                    <span className="text-teal-800 font-semibold">🇮🇳 {s}</span>
+                                    {usPart && <span className="text-slate-400">→</span>}
+                                    {usPart && <span className="text-blue-700 font-semibold">🇺🇸 {usPart}</span>}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </>
                       ) : (
                         <p className="text-[11px] text-slate-400 italic">Day paused (no posts will be scheduled)</p>
                       )}
