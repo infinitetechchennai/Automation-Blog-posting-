@@ -77,7 +77,7 @@
 }
 
 .article-preview a:hover {
-  color: #2563eb;
+  color: #008080;
   background-color: transparent;
 }
 
@@ -100,7 +100,7 @@
 .article-preview .software-strategy-cta a[href*="contact"]:hover,
 .article-preview .article-bottom-cta a[href*="contact"]:hover {
   color: #ffffff !important;
-  background-color: #1d4ed8 !important;
+  background-color: #006666 !important;
 }
 
 .article-preview ul,

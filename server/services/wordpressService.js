@@ -355,9 +355,13 @@ async function upsertScheduledPost(site, postJob, mode = 'future') {
     }
   }
 
-  // 4. Ensure CTA buttons always have bright white text immune to WordPress theme CSS overrides
+  // 4. Ensure CTA buttons and borders use InfiniteTech Teal (#008080) and bright white text
+  cleanContent = cleanContent
+    .replace(/#2563eb/gi, '#008080')
+    .replace(/rgba\(\s*37\s*,\s*99\s*,\s*235/gi, 'rgba(0, 128, 128');
+
   cleanContent = cleanContent.replace(
-    /(<a[^>]*background(?:-color)?:\s*#2563eb[^>]*>)([\s\S]*?)(<\/a>)/gi,
+    /(<a[^>]*background(?:-color)?:\s*(?:#008080|#2563eb)[^>]*>)([\s\S]*?)(<\/a>)/gi,
     (match, openTag, innerText, closeTag) => {
       let newOpenTag = openTag;
       if (!newOpenTag.includes('color: #ffffff !important')) {

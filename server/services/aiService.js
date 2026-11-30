@@ -1130,7 +1130,7 @@ Instead, dynamically contrast "${keyword}" against its primary industry alternat
    - Paragraph 3: Key decision factors (workflows, budget, integration, scalability, maintenance, long-term ROI).
    - Paragraph 4: Scope statement ("In this guide, we will compare...").
 3. Key Takeaways Callout:
-   <div style="background: #f8fafc; border-left: 4px solid #2563eb; padding: 20px 24px; margin: 24px 0; border-radius: 8px;">
+   <div style="background: #f8fafc; border-left: 4px solid #008080; padding: 20px 24px; margin: 24px 0; border-radius: 8px;">
      <h3 style="margin-top: 0; color: #0f172a; font-size: 19px;">Key Takeaways</h3>
      <ul>
        <li>[Alternative approach] is suitable for businesses that need standard basic features and fast setup.</li>
@@ -1236,7 +1236,7 @@ Instead, dynamically contrast "${keyword}" against its primary industry alternat
       7. How do ongoing maintenance costs compare over 3 to 5 years?
 
 19. Closing Consultation Call to Action Box:
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 5px solid #2563eb; border-radius: 12px; padding: 32px 28px; margin: 40px 0;">
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 5px solid #008080; border-radius: 12px; padding: 32px 28px; margin: 40px 0;">
       <h3 style="color: #0f172a; font-size: 24px; font-weight: 700; margin-top: 0;">Ready to Discuss Your Software Strategy?</h3>
       <p style="color: #334155; font-size: 16px; line-height: 1.7;">Choosing the right software architecture requires balancing immediate operational needs with long-term commercial goals. Whether you need an off-the-shelf tool configured, a hybrid integration layer, or a fully bespoke enterprise system, InfiniteTech AI delivers production-grade solutions tailored to your business.</p>
       <p style="color: #334155; font-size: 16px; line-height: 1.7;">Explore our specialized <a href="https://infinitetechai.com/software-development/">custom software development services</a> or visit our <a href="https://infinitetechai.com/">homepage</a> to discover our full technology capabilities. To speak directly with our senior software architects, <a href="https://infinitetechai.com/contact/">contact our team</a> today to schedule a strategic consultation.</p>
@@ -1354,13 +1354,13 @@ async function fetchAndUploadImage({ searchQuery, pexelsApiKey, site, keyword, t
  */
 function generateBottomCtaBannerHtml(subject) {
   return `
-    <div class="article-bottom-cta" style="background-color: #f8fafc !important; border: 2px solid #e2e8f0 !important; border-top: 5px solid #2563eb !important; border-radius: 14px !important; padding: 40px 28px !important; text-align: center !important; margin: 48px auto 24px auto !important; max-width: 900px !important; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06) !important;">
+    <div class="article-bottom-cta" style="background-color: #f8fafc !important; border: 2px solid #e2e8f0 !important; border-top: 5px solid #008080 !important; border-radius: 14px !important; padding: 40px 28px !important; text-align: center !important; margin: 48px auto 24px auto !important; max-width: 900px !important; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06) !important;">
       <h3 style="color: #0f172a !important; font-size: 26px !important; font-weight: 800 !important; margin: 0 0 14px 0 !important; line-height: 1.3 !important; letter-spacing: -0.01em !important; text-align: center !important;">Ready to Transform Your Business with InfiniteTech AI?</h3>
       <p style="color: #334155 !important; font-size: 16px !important; max-width: 680px !important; margin: 0 auto 24px auto !important; line-height: 1.7 !important; text-align: center !important;">
-        Whether you are engineering custom cloud architecture, deploying autonomous AI telephony, or scaling enterprise software, <a href="https://infinitetechai.com/" style="color: #2563eb !important; font-weight: 700 !important; text-decoration: underline !important;" target="_blank" rel="noopener">InfiniteTech AI</a> delivers production-grade systems built for speed and reliability. Visit our <a href="https://infinitetechai.com/" style="color: #2563eb !important; font-weight: 700 !important; text-decoration: underline !important;" target="_blank" rel="noopener">homepage</a> to explore our full service portfolio or schedule a one-on-one session with our senior architects.
+        Whether you are engineering custom cloud architecture, deploying autonomous AI telephony, or scaling enterprise software, <a href="https://infinitetechai.com/" style="color: #008080 !important; font-weight: 700 !important; text-decoration: underline !important;" target="_blank" rel="noopener">InfiniteTech AI</a> delivers production-grade systems built for speed and reliability. Visit our <a href="https://infinitetechai.com/" style="color: #008080 !important; font-weight: 700 !important; text-decoration: underline !important;" target="_blank" rel="noopener">homepage</a> to explore our full service portfolio or schedule a one-on-one session with our senior architects.
       </p>
       <div style="text-align: center !important; margin-top: 24px !important;">
-        <a href="https://infinitetechai.com/contact/" style="display: inline-block !important; background-color: #2563eb !important; color: #ffffff !important; font-weight: 800 !important; font-size: 16px !important; padding: 15px 36px !important; border-radius: 8px !important; text-decoration: none !important; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;" target="_blank" rel="noopener">Book a Technical Consultation &rarr;</a>
+        <a href="https://infinitetechai.com/contact/" style="display: inline-block !important; background-color: #008080 !important; color: #ffffff !important; font-weight: 800 !important; font-size: 16px !important; padding: 15px 36px !important; border-radius: 8px !important; text-decoration: none !important; box-shadow: 0 4px 14px rgba(0, 128, 128, 0.35) !important;" target="_blank" rel="noopener"><span style="color: #ffffff !important; text-decoration: none !important; font-weight: 800 !important;">Book a Technical Consultation &rarr;</span></a>
       </div>
     </div>
   `;
