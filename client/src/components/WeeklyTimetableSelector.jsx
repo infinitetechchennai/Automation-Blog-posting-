@@ -27,12 +27,12 @@ export default function WeeklyTimetableSelector({
   // Strategy: 'timetable' (DEFAULT) | 'interval'
   const [scheduleMode, setScheduleMode] = useState('timetable');
   
-  // Preset: 'overlap' (DEFAULT) | 'india' | 'usa'
-  const [activePresetId, setActivePresetId] = useState('overlap');
+  // Preset: 'dual_2perday' (DEFAULT) | 'overlap' | 'india' | 'usa'
+  const [activePresetId, setActivePresetId] = useState('dual_2perday');
 
   // Deep clone of timetable configuration for live customization
   const [timetableConfig, setTimetableConfig] = useState(() => {
-    return JSON.parse(JSON.stringify(WEEKLY_TIMETABLE_PRESETS.overlap));
+    return JSON.parse(JSON.stringify(WEEKLY_TIMETABLE_PRESETS.dual_2perday));
   });
 
   // Toggle for the Weekly Timetable customizer drawer

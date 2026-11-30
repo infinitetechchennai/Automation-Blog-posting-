@@ -5,11 +5,27 @@
  */
 
 export const WEEKLY_TIMETABLE_PRESETS = {
+  dual_2perday: {
+    id: 'dual_2perday',
+    name: '2 Posts Per Day (1 India Peak + 1 USA Peak)',
+    shortName: '2 Posts/Day (1 India + 1 USA)',
+    badge: 'Recommended',
+    description: 'Exactly 2 posts/day: 1st post at 10:00 AM IST (India Morning) & 2nd post at 7:30 PM IST (USA Morning 9:00 AM ET).',
+    days: {
+      0: { name: 'Sunday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Sun 9 AM ET' },
+      1: { name: 'Monday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Mon 9 AM ET' },
+      2: { name: 'Tuesday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Tue 9 AM ET (Peak)' },
+      3: { name: 'Wednesday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Wed 9 AM ET (Peak)' },
+      4: { name: 'Thursday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Thu 9 AM ET (Peak)' },
+      5: { name: 'Friday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Fri 9 AM ET' },
+      6: { name: 'Saturday', slots: ['10:00', '19:30'], note: '🇮🇳 India 10 AM IST + 🇺🇸 USA Sat 9 AM ET' },
+    }
+  },
   overlap: {
     id: 'overlap',
     name: 'Best Overlap Slots (India + USA - Hits Both)',
     shortName: 'Global Overlap (IST + US)',
-    badge: 'Recommended',
+    badge: 'Standard',
     description: 'Optimal slots when Indian audience is active in the evening and US East Coast is starting work (9 AM - 2 PM ET).',
     days: {
       0: { name: 'Sunday', slots: ['19:30'], note: 'India Sunday evening prep + US afternoon' },
@@ -155,7 +171,7 @@ export function convertSlotToDualString(timeStr) {
  * @param {object} customTimetable Weekly timetable configuration object
  * @returns {Array<{ localIso: string, dayName: string, timeLabel: string, note: string }>}
  */
-export function calculateTimetableSlots(count, startDateTime, customTimetable = WEEKLY_TIMETABLE_PRESETS.overlap) {
+export function calculateTimetableSlots(count, startDateTime, customTimetable = WEEKLY_TIMETABLE_PRESETS.dual_2perday) {
   if (count <= 0) return [];
 
   const results = [];
