@@ -471,10 +471,10 @@ router.post('/:id/upload-image', async (req, res) => {
       if (job.htmlContent.includes('<figure class="wp-block-image')) {
         job.htmlContent = job.htmlContent.replace(
           /<figure[^>]*class=["']wp-block-image[^"']*["'][^>]*>[\s\S]*?<\/figure>/gi,
-          `<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="${newImageUrl}" alt="${altText}" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>`
+          `<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="${newImageUrl}" alt="${altText}" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>`
         );
       } else if (job.htmlContent.includes('<h2')) {
-        const figureBlock = `<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="${newImageUrl}" alt="${altText}" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>\n\n`;
+        const figureBlock = `<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="${newImageUrl}" alt="${altText}" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>\n\n`;
         job.htmlContent = job.htmlContent.replace('<h2', figureBlock + '<h2');
       }
     }

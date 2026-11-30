@@ -1063,7 +1063,7 @@ function enforceYoastCompliance(article, keyword) {
 
   // Embed clean Gutenberg figure image block at the top of article body if not present
   if (!html.includes('<figure class="wp-block-image') && !html.includes('<img ')) {
-    const figureBlock = '<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="' + pollImageUrl + '" alt="' + title + '" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>\n\n';
+    const figureBlock = '<figure class="wp-block-image size-large" style="margin: 28px 0; text-align: center;"><img fetchpriority="high" decoding="async" src="' + pollImageUrl + '" alt="' + title + '" class="wp-image-pollinations" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" /></figure>\n\n';
     if (html.includes('<h2')) {
       html = html.replace('<h2', figureBlock + '<h2');
     } else {
