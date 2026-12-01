@@ -523,10 +523,41 @@ async function createCategory(site, categoryName) {
   }
 }
 
+async function updateCategory(site, categoryId, newName) {
+  const normalizedUrl = site.wpUrl.replace(/\/+$/, '');
+  const appPassword = decrypt(site.encryptedAppPassword);
+  const authHeaders = getAuthHeader(site.username, appPassword);
+  const cleanName = String(newName || '').trim();
+  if (!cleanName) throw new Error('Category name is required');
+
+  try {
+    const res = await axios.post(
+      `${normalizedUrl}/wp-json/wp/v2/categories/${categoryId}`,
+      { name: cleanName },
+      {
+        headers: {
+          ...authHeaders,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      }
+    );
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      slug: res.data.slug
+    };
+  } catch (error) {
+    const msg = error.response?.data?.message || error.message;
+    throw new Error(`Failed to update WordPress category: ${msg}`);
+  }
+}
+
 module.exports = {
   testAndSyncSite,
   uploadFeaturedImage,
   upsertScheduledPost,
   getPostStatus,
-  createCategory
+  createCategory,
+  updateCategory
 };

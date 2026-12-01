@@ -14,7 +14,8 @@ export const sitesApi = {
   delete: (id) => api.delete(`/sites/${id}`),
   testConnection: (data) => api.post('/sites/test-connection', data),
   syncCategories: (id) => api.post(`/sites/${id}/sync`),
-  createCategory: (id, name) => api.post(`/sites/${id}/categories`, { name })
+  createCategory: (id, name) => api.post(`/sites/${id}/categories`, { name }),
+  updateCategory: (id, catId, name) => api.put(`/sites/${id}/categories/${catId}`, { name })
 };
 
 export const templatesApi = {

@@ -27,11 +27,14 @@ import {
   Undo,
   Redo,
   Sparkles,
-  Upload
+  Upload,
+  Plus,
+  Edit2
 } from 'lucide-react';
 import { formatDualTime } from '../utils/timetableScheduler';
+import { sitesApi } from '../services/api';
 
-export default function PostPreviewModal({ isOpen, onClose, job, onSave, onSchedule, onUnschedule }) {
+export default function PostPreviewModal({ isOpen, onClose, job, sites = [], onSave, onSchedule, onUnschedule, onSiteCategoriesUpdated }) {
   if (!isOpen || !job) return null;
 
   // Form states
@@ -231,7 +234,55 @@ export default function PostPreviewModal({ isOpen, onClose, job, onSave, onSched
   const utcDateString = isValidDate ? localDateObj.toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : 'Invalid Date';
 
   // Available categories from site
-  const siteCategories = job.siteId?.categories || [];
+  const targetSiteId = job.siteId?._id || job.siteId;
+  const matchedSite = sites.find(s => s._id === targetSiteId);
+  const siteCategories = matchedSite?.categories || job.siteId?.categories || [];
+
+  // Inline Category Create / Edit states
+  const [catEditorMode, setCatEditorMode] = useState(null); // null | 'create' | 'edit'
+  const [catNameInput, setCatNameInput] = useState('');
+  const [isSavingCategory, setIsSavingCategory] = useState(false);
+
+  const handleOpenCreateCategory = () => {
+    setCatNameInput('');
+    setCatEditorMode(catEditorMode === 'create' ? null : 'create');
+  };
+
+  const handleOpenEditCategory = () => {
+    const selectedCat = siteCategories.find(c => String(c.id) === String(categoryId));
+    if (!selectedCat) return;
+    setCatNameInput(String(selectedCat.name || '').replace(/&amp;/g, '&'));
+    setCatEditorMode(catEditorMode === 'edit' ? null : 'edit');
+  };
+
+  const handleSaveCategory = async () => {
+    const trimmed = catNameInput.trim();
+    if (!trimmed || !targetSiteId) return;
+    setIsSavingCategory(true);
+    setErrorMessage(null);
+    try {
+      let res;
+      if (catEditorMode === 'edit' && categoryId) {
+        res = await sitesApi.updateCategory(targetSiteId, categoryId, trimmed);
+      } else {
+        res = await sitesApi.createCategory(targetSiteId, trimmed);
+      }
+      if (onSiteCategoriesUpdated && res.data?.categories) {
+        onSiteCategoriesUpdated(targetSiteId, res.data.categories);
+      }
+      if (res.data?.category?.id) {
+        setCategoryId(String(res.data.category.id));
+      }
+      setActionMessage(res.data?.message || 'WordPress category updated!');
+      setTimeout(() => setActionMessage(null), 3000);
+      setCatEditorMode(null);
+      setCatNameInput('');
+    } catch (err) {
+      setErrorMessage(err.response?.data?.error || err.message);
+    } finally {
+      setIsSavingCategory(false);
+    }
+  };
 
   // Handler: Save Local Changes
   const handleSaveLocal = async () => {
@@ -453,21 +504,84 @@ export default function PostPreviewModal({ isOpen, onClose, job, onSave, onSched
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    WordPress Category
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      WordPress Category
+                    </label>
+                    {targetSiteId && (
+                      <div className="flex items-center gap-2">
+                        {categoryId && (
+                          <button
+                            type="button"
+                            onClick={handleOpenEditCategory}
+                            className="text-[11px] font-semibold text-slate-600 hover:text-[#008080] flex items-center gap-0.5 transition cursor-pointer"
+                            title="Rename selected WordPress category"
+                          >
+                            <Edit2 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleOpenCreateCategory}
+                          className="text-[11px] font-semibold text-[#008080] hover:text-[#006666] flex items-center gap-0.5 transition cursor-pointer"
+                          title="Create new WordPress category"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>New</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <select
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
+                    onChange={(e) => {
+                      setCategoryId(e.target.value);
+                      if (catEditorMode === 'edit') setCatEditorMode(null);
+                    }}
                     className="w-full px-3 py-2 text-xs text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50/50"
                   >
                     <option value="">Uncategorized</option>
                     {siteCategories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.name}
+                        {String(cat.name || '').replace(/&amp;/g, '&')}
                       </option>
                     ))}
                   </select>
+                  {catEditorMode && (
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={catNameInput}
+                        onChange={(e) => setCatNameInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSaveCategory();
+                          }
+                        }}
+                        placeholder={catEditorMode === 'edit' ? 'Rename category...' : 'New category name...'}
+                        className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-teal-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800"
+                        disabled={isSavingCategory}
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSaveCategory}
+                        disabled={isSavingCategory || !catNameInput.trim()}
+                        className="px-2.5 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        {isSavingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : (catEditorMode === 'edit' ? 'Save' : 'Add')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCatEditorMode(null)}
+                        className="px-2 py-1.5 text-xs text-slate-500 hover:text-slate-700 rounded-lg transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

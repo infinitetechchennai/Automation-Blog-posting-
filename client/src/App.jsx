@@ -346,10 +346,14 @@ export default function App() {
       <PostPreviewModal
         isOpen={Boolean(previewJob)}
         job={previewJob}
+        sites={sites}
         onClose={() => setPreviewJob(null)}
         onSave={handleSaveJobLocal}
         onSchedule={handleScheduleJob}
         onUnschedule={handleUnscheduleJob}
+        onSiteCategoriesUpdated={(siteId, categories) => {
+          setSites(prev => prev.map(s => s._id === siteId ? { ...s, categories } : s));
+        }}
       />
 
       {/* Auto-Drip Bulk Scheduler Modal */}

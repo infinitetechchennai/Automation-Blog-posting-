@@ -137,6 +137,38 @@ router.post('/:id/categories', async (req, res) => {
   }
 });
 
+// UPDATE / RENAME an existing WordPress category
+router.put('/:id/categories/:catId', async (req, res) => {
+  const { name } = req.body;
+  if (!name || !String(name).trim()) {
+    return res.status(400).json({ error: 'Category name is required' });
+  }
+
+  try {
+    const site = await Site.findById(req.params.id);
+    if (!site) {
+      return res.status(404).json({ error: 'Site not found' });
+    }
+
+    const catId = Number(req.params.catId);
+    const updatedCategory = await wordpressService.updateCategory(site, catId, name);
+    site.categories = (site.categories || []).map(c =>
+      c.id === catId ? updatedCategory : c
+    );
+    site.categories.sort((a, b) => a.name.localeCompare(b.name));
+    await site.save();
+
+    res.json({
+      success: true,
+      category: updatedCategory,
+      categories: site.categories,
+      message: `Category updated to "${updatedCategory.name}" on WordPress!`
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // UPDATE site
 router.put('/:id', async (req, res) => {
   const { name, wpUrl, username, appPassword } = req.body;
