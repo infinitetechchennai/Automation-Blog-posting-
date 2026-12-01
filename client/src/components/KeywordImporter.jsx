@@ -190,196 +190,78 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5 pb-12">
-      
-      {/* Page Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#008080] to-teal-700 flex items-center justify-center text-white shadow-sm shrink-0 mt-0.5">
-            <FileSpreadsheet className="w-5 h-5" />
+    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+
+      {/* Modern Gradient Hero Header */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#004d4d] via-[#006b6b] to-[#008080] text-white p-6 shadow-md">
+        <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center shrink-0 shadow-xs">
+              <FileSpreadsheet className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold tracking-tight">Bulk Keyword Importer &amp; Scheduler</h2>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 border border-white/25">
+                  AI Pipeline
+                </span>
+              </div>
+              <p className="text-xs text-teal-100 mt-1 max-w-xl leading-relaxed">
+                Paste your SEO keywords, auto-match WordPress categories, and schedule 5,000-word articles across India &amp; USA peak hours.
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">Bulk Keyword Importer &amp; Scheduler</h2>
-            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Paste your SEO keywords to generate and automatically schedule structured long-form articles onto WordPress.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#008080]" />
-            <span>{parsedKeywords.length} Keywords</span>
-          </div>
-          <div className="px-3 py-1.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs font-semibold text-[#006666]">
-            ~{estimatedWords.toLocaleString()} Words
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-xs border border-white/20 text-center min-w-[92px]">
+              <div className="text-[10px] uppercase tracking-wider text-teal-100 font-semibold">Keywords</div>
+              <div className="text-base font-extrabold leading-tight">{parsedKeywords.length}</div>
+            </div>
+            <div className="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-xs border border-white/20 text-center min-w-[110px]">
+              <div className="text-[10px] uppercase tracking-wider text-teal-100 font-semibold">Est. Output</div>
+              <div className="text-base font-extrabold leading-tight">~{estimatedWords.toLocaleString()} w</div>
+            </div>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 flex items-center gap-2">
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 flex items-center gap-2 shadow-2xs">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {sites.length === 0 && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-xs text-amber-900">
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-xs text-amber-900 shadow-2xs">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-amber-600 shrink-0" />
             <span>No WordPress site connected yet. Connect your site first to import and sync categories.</span>
           </div>
           <button
             onClick={onNavigateSites}
-            className="px-3 py-1.5 bg-amber-600 text-white font-semibold rounded-xl hover:bg-amber-700 transition cursor-pointer"
+            className="px-3.5 py-1.5 bg-amber-600 text-white font-semibold rounded-xl hover:bg-amber-700 transition cursor-pointer"
           >
             Connect Site
           </button>
         </div>
       )}
 
-      {/* Main Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        
-        {/* Step 1: Destination & Template */}
-        <div className="p-6 border-b border-slate-100 space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-[#008080] text-white text-[11px] font-bold flex items-center justify-center">1</span>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Destination &amp; Article Structure</h3>
-          </div>
+      {/* 2-Column Split Studio Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-            {/* Site Selector */}
-            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
-              <div className="flex items-center justify-between min-h-[24px] mb-2">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-[#008080] shrink-0" />
-                  <span>Target WordPress Site</span>
-                </label>
-              </div>
-              <select
-                value={selectedSiteId}
-                onChange={(e) => {
-                  setSelectedSiteId(e.target.value);
-                  setSelectedCategoryId('auto');
-                }}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
-              >
-                {sites.map(site => (
-                  <option key={site._id} value={site._id}>
-                    {site.name} ({site.wpUrl})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Category Selector */}
-            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
-              <div className="flex items-center justify-between min-h-[24px] mb-2">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#008080] shrink-0" />
-                  <span>WordPress Category</span>
-                </label>
-                {selectedSiteId && (
-                  <button
-                    type="button"
-                    onClick={() => setShowNewCategoryInput(prev => !prev)}
-                    className="text-[11px] font-semibold text-[#008080] hover:text-[#006666] bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-md border border-teal-200/80 flex items-center gap-0.5 transition cursor-pointer shrink-0"
-                  >
-                    <Plus className="w-3 h-3" />
-                    <span>New</span>
-                  </button>
-                )}
-              </div>
-              <select
-                value={selectedCategoryId}
-                onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
-              >
-                <option value="auto">✨ Auto-Match / Create per Keyword</option>
-                <option value="">Default / Uncategorized</option>
-                {activeCategories.map(cat => (
-                  <option key={cat.id} value={cat.id}>
-                    {String(cat.name || '').replace(/&amp;/g, '&')}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Template Selector */}
-            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
-              <div className="flex items-center justify-between min-h-[24px] mb-2">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
-                  <span>Blog Structure Template</span>
-                </label>
-              </div>
-              <select
-                value={selectedTemplateId}
-                onChange={(e) => setSelectedTemplateId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
-              >
-                {templates.map(tmpl => (
-                  <option key={tmpl._id} value={tmpl._id}>
-                    {tmpl.name} (~{tmpl.targetWordCount} words)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {showNewCategoryInput && (
-            <div className="flex items-center gap-2 p-3 bg-teal-50/60 border border-teal-200/80 rounded-xl">
-              <Layers className="w-4 h-4 text-[#008080] shrink-0" />
-              <input
-                type="text"
-                value={newCategoryName}
-                onChange={(e) => setNewCategoryName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleCreateCategory();
-                  }
-                }}
-                placeholder="Enter new WordPress category name..."
-                className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 text-slate-800"
-                disabled={isCreatingCategory}
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={handleCreateCategory}
-                disabled={isCreatingCategory || !newCategoryName.trim()}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                {isCreatingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Create Category'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowNewCategoryInput(false)}
-                className="px-2.5 py-1.5 text-xs text-slate-500 hover:text-slate-800 rounded-lg transition cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-
-          {selectedCategoryId === 'auto' && !showNewCategoryInput && (
-            <div className="flex items-center gap-2 px-3.5 py-2 bg-teal-50/70 border border-teal-200/70 rounded-xl text-[11px] text-[#006666] font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
-              <span>
-                <strong>Smart Category Mode:</strong> Each keyword automatically matches an existing WordPress category or creates a new one if needed.
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Step 2: Multi-line Keyword Input */}
-        <div className="p-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* LEFT COLUMN (7/12): Keyword Studio */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col overflow-hidden">
+          <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#008080] text-white text-[11px] font-bold flex items-center justify-center">2</span>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Target SEO Keywords (One Keyword Per Line)</h3>
+              <span className="w-6 h-6 rounded-lg bg-[#008080]/10 text-[#008080] text-xs font-extrabold flex items-center justify-center border border-[#008080]/20">
+                1
+              </span>
+              <div>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Target SEO Keywords</h3>
+                <p className="text-[11px] text-slate-500">One keyword per line — paste from Sheets, Ahrefs, or SEMrush</p>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               {keywordText.trim() && (
@@ -389,7 +271,7 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                     setKeywordText('');
                     setCustomPostTimings({});
                   }}
-                  className="text-xs text-slate-500 hover:text-rose-600 font-medium px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                  className="text-xs text-slate-500 hover:text-rose-600 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
                 >
                   Clear
                 </button>
@@ -397,31 +279,214 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
               <button
                 type="button"
                 onClick={handleLoadSampleKeywords}
-                className="text-xs text-[#008080] hover:text-[#006666] bg-teal-50 hover:bg-teal-100 border border-teal-200/80 font-semibold px-3 py-1 rounded-lg transition cursor-pointer"
+                className="text-xs text-[#008080] hover:text-white bg-teal-50 hover:bg-[#008080] border border-teal-200 font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
               >
-                + Load 5 Sample Keywords
+                + Load 5 Samples
               </button>
             </div>
           </div>
 
-          <textarea
-            rows={6}
-            value={keywordText}
-            onChange={(e) => {
-              setKeywordText(e.target.value);
-              setCustomPostTimings({});
-            }}
-            placeholder={`best crm software for startups\nenterprise cloud security migration checklist\nhow to build custom shopify apps\npython vs nodejs for high concurrency backends`}
-            className="w-full p-4 text-xs font-mono text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] bg-slate-50/50 focus:bg-white transition leading-relaxed"
-          />
-          <p className="text-[11px] text-slate-400 mt-1">
-            Tip: You can copy/paste directly from your Google Sheets or Ahrefs / SEMrush keyword export.
-          </p>
+          <div className="p-5 flex-1 flex flex-col gap-3">
+            <textarea
+              rows={9}
+              value={keywordText}
+              onChange={(e) => {
+                setKeywordText(e.target.value);
+                setCustomPostTimings({});
+              }}
+              placeholder={`best crm software for startups\nenterprise cloud security migration checklist\nhow to build custom shopify apps\npython vs nodejs for high concurrency backends\nai calling agent development guide`}
+              className="w-full flex-1 min-h-[220px] p-4 text-xs font-mono text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008080]/25 focus:border-[#008080] bg-slate-50/50 focus:bg-white transition leading-relaxed resize-y"
+            />
+
+            {/* Live Detected Keyword Pills */}
+            {parsedKeywords.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Detected:</span>
+                {parsedKeywords.slice(0, 6).map((kw, i) => (
+                  <span key={i} className="text-[11px] font-medium bg-teal-50 text-[#006666] border border-teal-200/70 px-2 py-0.5 rounded-md truncate max-w-[180px]">
+                    {kw}
+                  </span>
+                ))}
+                {parsedKeywords.length > 6 && (
+                  <span className="text-[11px] font-bold text-slate-500 px-1.5">
+                    +{parsedKeywords.length - 6} more
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
+                <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
+                <span>Paste keywords above to preview detected topics &amp; unlock peak scheduling.</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* ================= AUTO-SCHEDULE DRIP SETTINGS SECTION ================= */}
-        {parsedKeywords.length > 0 && (
-          <div className="border border-teal-200/80 bg-teal-50/30 rounded-2xl p-5 space-y-5">
+        {/* RIGHT COLUMN (5/12): Publishing Config & Actions */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-between overflow-hidden">
+          <div>
+            <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-100 flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#008080]/10 text-[#008080] text-xs font-extrabold flex items-center justify-center border border-[#008080]/20">
+                2
+              </span>
+              <div>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Publishing Configuration</h3>
+                <p className="text-[11px] text-slate-500">Destination site, category &amp; article blueprint</p>
+              </div>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Target Site */}
+              <div>
+                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#008080]" />
+                  <span>Target WordPress Site</span>
+                </label>
+                <select
+                  value={selectedSiteId}
+                  onChange={(e) => {
+                    setSelectedSiteId(e.target.value);
+                    setSelectedCategoryId('auto');
+                  }}
+                  className="w-full px-3 py-2.5 text-xs bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008080]/25 focus:border-[#008080] text-slate-800 font-medium transition"
+                >
+                  {sites.map(site => (
+                    <option key={site._id} value={site._id}>
+                      {site.name} ({site.wpUrl})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* WordPress Category */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-[#008080]" />
+                    <span>WordPress Category</span>
+                  </label>
+                  {selectedSiteId && (
+                    <button
+                      type="button"
+                      onClick={() => setShowNewCategoryInput(prev => !prev)}
+                      className="text-[11px] font-semibold text-[#008080] hover:text-white bg-teal-50 hover:bg-[#008080] px-2 py-0.5 rounded-md border border-teal-200 flex items-center gap-0.5 transition cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>New</span>
+                    </button>
+                  )}
+                </div>
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  className="w-full px-3 py-2.5 text-xs bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008080]/25 focus:border-[#008080] text-slate-800 font-medium transition"
+                >
+                  <option value="auto">✨ Auto-Match / Create per Keyword</option>
+                  <option value="">Default / Uncategorized</option>
+                  {activeCategories.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {String(cat.name || '').replace(/&amp;/g, '&')}
+                    </option>
+                  ))}
+                </select>
+
+                {showNewCategoryInput && (
+                  <div className="mt-2 flex items-center gap-1.5 p-2 bg-teal-50/70 border border-teal-200 rounded-xl">
+                    <input
+                      type="text"
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleCreateCategory();
+                        }
+                      }}
+                      placeholder="New category name..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 text-slate-800"
+                      disabled={isCreatingCategory}
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateCategory}
+                      disabled={isCreatingCategory || !newCategoryName.trim()}
+                      className="px-3 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      {isCreatingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Add'}
+                    </button>
+                  </div>
+                )}
+
+                {selectedCategoryId === 'auto' && !showNewCategoryInput && (
+                  <p className="mt-1.5 text-[11px] text-[#006666] bg-teal-50/70 border border-teal-200/70 rounded-lg px-2.5 py-1.5 font-medium">
+                    Smart Mode: Matches or creates a WordPress category for each keyword automatically.
+                  </p>
+                )}
+              </div>
+
+              {/* Blog Structure Template */}
+              <div>
+                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
+                  <span>Blog Structure Template</span>
+                </label>
+                <select
+                  value={selectedTemplateId}
+                  onChange={(e) => setSelectedTemplateId(e.target.value)}
+                  className="w-full px-3 py-2.5 text-xs bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008080]/25 focus:border-[#008080] text-slate-800 font-medium transition"
+                >
+                  {templates.map(tmpl => (
+                    <option key={tmpl._id} value={tmpl._id}>
+                      {tmpl.name} (~{tmpl.targetWordCount} words)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons inside Config Panel */}
+          <div className="p-5 bg-slate-50/80 border-t border-slate-100 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => handleImport(true)}
+              disabled={isSubmitting || parsedKeywords.length === 0}
+              className="w-full px-5 py-3 text-xs font-bold text-white bg-gradient-to-r from-[#006666] to-[#008080] hover:from-[#005555] hover:to-[#006b6b] rounded-xl transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Importing &amp; Launching...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-teal-200" />
+                  <span>
+                    {enableAutoSchedule && parsedKeywords.length > 0
+                      ? `Import, Generate & Auto-Schedule (${parsedKeywords.length})`
+                      : `Add to Queue & Generate All Now (${parsedKeywords.length})`}
+                  </span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleImport(false)}
+              disabled={isSubmitting || parsedKeywords.length === 0}
+              className="w-full px-4 py-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-slate-500" />
+              <span>Add to Queue Only ({parsedKeywords.length})</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= AUTO-SCHEDULE DRIP SETTINGS SECTION (FULL WIDTH) ================= */}
+      {parsedKeywords.length > 0 && (
+        <div className="border border-teal-200/80 bg-white rounded-2xl p-5 space-y-5 shadow-2xs">
             
             {/* Toggle Header */}
             <div className="flex items-center justify-between">
@@ -558,55 +623,6 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
 
           </div>
         )}
-
-        {/* Dual Submit Actions */}
-        <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 font-medium">
-            {parsedKeywords.length > 0 ? (
-              <span>
-                Ready to process <strong className="text-slate-800">{parsedKeywords.length}</strong> article{parsedKeywords.length === 1 ? '' : 's'} (~{estimatedWords.toLocaleString()} words total)
-              </span>
-            ) : (
-              <span>Enter at least 1 keyword above to unlock generation &amp; scheduling.</span>
-            )}
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => handleImport(false)}
-              disabled={isSubmitting || parsedKeywords.length === 0}
-              className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-            >
-              <Plus className="w-4 h-4 text-slate-500" />
-              <span>Add to Queue Only ({parsedKeywords.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleImport(true)}
-              disabled={isSubmitting || parsedKeywords.length === 0}
-              className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-white bg-[#008080] hover:bg-[#006666] active:bg-[#005555] rounded-xl transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-            >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Importing & Launching...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 text-teal-200" />
-                <span>
-                  {enableAutoSchedule && parsedKeywords.length > 0 
-                    ? `Import, Generate & Auto-Schedule (${parsedKeywords.length} Posts)`
-                    : `Add to Queue & Generate All Now (${parsedKeywords.length})`}
-                </span>
-              </>
-            )}
-            </button>
-          </div>
-        </div>
-
-      </div>
 
     </div>
   );
