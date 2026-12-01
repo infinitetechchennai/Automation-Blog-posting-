@@ -470,8 +470,23 @@ async function upsertScheduledPost(site, postJob, mode = 'future') {
   }
 }
 
+async function getPostStatus(site, wpPostId) {
+  const normalizedUrl = site.wpUrl.replace(/\/+$/, '');
+  const appPassword = decrypt(site.encryptedAppPassword);
+  const authHeaders = getAuthHeader(site.username, appPassword);
+  const res = await axios.get(
+    `${normalizedUrl}/wp-json/wp/v2/posts/${wpPostId}?_fields=id,status,link`,
+    { headers: authHeaders, timeout: 10000 }
+  );
+  return {
+    status: res.data.status,
+    link: res.data.link
+  };
+}
+
 module.exports = {
   testAndSyncSite,
   uploadFeaturedImage,
-  upsertScheduledPost
+  upsertScheduledPost,
+  getPostStatus
 };

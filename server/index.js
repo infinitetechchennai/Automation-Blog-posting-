@@ -257,6 +257,12 @@ async function connectDb() {
 // Start Server
 async function start() {
   await connectDb();
+  const { syncDueScheduledJobs } = require('./services/syncService');
+
+  // Initial sync 3s after startup, then every 60s to auto-mark published WordPress posts
+  setTimeout(() => syncDueScheduledJobs(), 3000);
+  setInterval(() => syncDueScheduledJobs(), 60 * 1000);
+
   app.listen(PORT, () => {
     console.log(`===============================================`);
     console.log(`  wp-autoflow server running on port ${PORT}`);

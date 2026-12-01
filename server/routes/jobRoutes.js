@@ -7,6 +7,7 @@ const Settings = require('../models/Settings');
 const { decrypt } = require('../services/cryptoService');
 const { generateArticle, fetchAndUploadImage } = require('../services/aiService');
 const wordpressService = require('../services/wordpressService');
+const { syncDueScheduledJobs } = require('../services/syncService');
 
 // Helper to get active decrypted API keys
 async function getActiveApiKeys() {
@@ -145,6 +146,12 @@ router.get('/stats', async (req, res) => {
 // GET all jobs (filterable)
 router.get('/', async (req, res) => {
   try {
+    // Sync any due scheduled posts with WordPress (at most once every 15s, max 3s wait)
+    await Promise.race([
+      syncDueScheduledJobs({ minIntervalMs: 15000 }),
+      new Promise(resolve => setTimeout(resolve, 3000))
+    ]);
+
     const { status, siteId, search } = req.query;
     const filter = {};
 
