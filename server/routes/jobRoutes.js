@@ -334,6 +334,11 @@ router.put('/:id', async (req, res) => {
       }
     }
 
+    await job.populate([
+      { path: 'siteId', select: 'name wpUrl' },
+      { path: 'templateId', select: 'name' }
+    ]);
+
     res.json({ ...job.toObject(), wpSynced });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -596,6 +601,11 @@ router.post('/:id/schedule', async (req, res) => {
 
     job.errorLog = '';
     await job.save();
+
+    await job.populate([
+      { path: 'siteId', select: 'name wpUrl' },
+      { path: 'templateId', select: 'name' }
+    ]);
 
     res.json({
       success: true,

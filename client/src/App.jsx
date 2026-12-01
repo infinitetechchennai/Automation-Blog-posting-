@@ -98,23 +98,37 @@ export default function App() {
     return () => clearInterval(interval);
   }, [jobs, stats, fetchJobs]);
 
-  // Handle saving post changes locally
+  // Helper to safely merge updated job without losing populated siteId/templateId objects
+  const mergeJobPreservingRefs = (existing, updated) => ({
+    ...existing,
+    ...updated,
+    siteId: typeof updated.siteId === 'object' && updated.siteId !== null ? updated.siteId : existing.siteId,
+    templateId: typeof updated.templateId === 'object' && updated.templateId !== null ? updated.templateId : existing.templateId
+  });
+
+  // Handle saving post changes locally (and syncing to WP if already published/scheduled)
   const handleSaveJobLocal = async (id, data) => {
     const res = await jobsApi.update(id, data);
-    setJobs(prev => prev.map(j => j._id === id ? { ...j, ...res.data } : j));
+    setJobs(prev => prev.map(j => j._id === id ? mergeJobPreservingRefs(j, res.data) : j));
     if (previewJob && previewJob._id === id) {
-      setPreviewJob({ ...previewJob, ...res.data });
+      setPreviewJob(prev => prev ? mergeJobPreservingRefs(prev, res.data) : res.data);
     }
-    addToast('success', 'Post Updated', 'Local article content and metadata saved.');
+    addToast(
+      'success',
+      res.data.wpSynced ? 'Synced to WordPress' : 'Post Updated',
+      res.data.wpSynced
+        ? 'Changes saved and updated live on WordPress.'
+        : 'Local article content and metadata saved.'
+    );
     return res.data;
   };
 
   // Handle scheduling / publishing post on WordPress
   const handleScheduleJob = async (id, data) => {
     const res = await jobsApi.schedule(id, data);
-    setJobs(prev => prev.map(j => j._id === id ? res.data.job : j));
+    setJobs(prev => prev.map(j => j._id === id ? mergeJobPreservingRefs(j, res.data.job) : j));
     if (previewJob && previewJob._id === id) {
-      setPreviewJob(res.data.job);
+      setPreviewJob(prev => prev ? mergeJobPreservingRefs(prev, res.data.job) : res.data.job);
     }
     fetchJobs();
     addToast('success', 'WordPress Synced', res.data.message);
@@ -124,9 +138,9 @@ export default function App() {
   // Handle unscheduling post
   const handleUnscheduleJob = async (id) => {
     const res = await jobsApi.unschedule(id);
-    setJobs(prev => prev.map(j => j._id === id ? res.data.job : j));
+    setJobs(prev => prev.map(j => j._id === id ? mergeJobPreservingRefs(j, res.data.job) : j));
     if (previewJob && previewJob._id === id) {
-      setPreviewJob(res.data.job);
+      setPreviewJob(prev => prev ? mergeJobPreservingRefs(prev, res.data.job) : res.data.job);
     }
     fetchJobs();
     addToast('info', 'Post Reverted', 'Scheduled post reverted to draft.');
