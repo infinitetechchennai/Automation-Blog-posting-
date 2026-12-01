@@ -248,20 +248,22 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Destination &amp; Article Structure</h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
             {/* Site Selector */}
-            <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
-              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#008080]" />
-                <span>Target WordPress Site</span>
-              </label>
+            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+              <div className="flex items-center justify-between min-h-[24px] mb-2">
+                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                  <span>Target WordPress Site</span>
+                </label>
+              </div>
               <select
                 value={selectedSiteId}
                 onChange={(e) => {
                   setSelectedSiteId(e.target.value);
-                  setSelectedCategoryId('');
+                  setSelectedCategoryId('auto');
                 }}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
               >
                 {sites.map(site => (
                   <option key={site._id} value={site._id}>
@@ -272,17 +274,17 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
             </div>
 
             {/* Category Selector */}
-            <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
-              <div className="flex items-center justify-between mb-1.5">
+            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+              <div className="flex items-center justify-between min-h-[24px] mb-2">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#008080]" />
+                  <Layers className="w-3.5 h-3.5 text-[#008080] shrink-0" />
                   <span>WordPress Category</span>
                 </label>
                 {selectedSiteId && (
                   <button
                     type="button"
                     onClick={() => setShowNewCategoryInput(prev => !prev)}
-                    className="text-[11px] font-semibold text-[#008080] hover:text-[#006666] bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-md border border-teal-200/80 flex items-center gap-0.5 transition cursor-pointer"
+                    className="text-[11px] font-semibold text-[#008080] hover:text-[#006666] bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-md border border-teal-200/80 flex items-center gap-0.5 transition cursor-pointer shrink-0"
                   >
                     <Plus className="w-3 h-3" />
                     <span>New</span>
@@ -292,7 +294,7 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
               <select
                 value={selectedCategoryId}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
               >
                 <option value="auto">✨ Auto-Match / Create per Keyword</option>
                 <option value="">Default / Uncategorized</option>
@@ -302,50 +304,20 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                   </option>
                 ))}
               </select>
-              {selectedCategoryId === 'auto' && !showNewCategoryInput && (
-                <p className="mt-1.5 text-[10px] text-[#006666] font-medium leading-snug">
-                  Automatically matches an existing category or creates one on WordPress for each keyword.
-                </p>
-              )}
-              {showNewCategoryInput && (
-                <div className="mt-2 flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={newCategoryName}
-                    onChange={(e) => setNewCategoryName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleCreateCategory();
-                      }
-                    }}
-                    placeholder="New category name..."
-                    className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-[#008080]/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 text-slate-800"
-                    disabled={isCreatingCategory}
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCreateCategory}
-                    disabled={isCreatingCategory || !newCategoryName.trim()}
-                    className="px-2.5 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
-                  >
-                    {isCreatingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Add'}
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* Template Selector */}
-            <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
-              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#008080]" />
-                <span>Blog Structure Template</span>
-              </label>
+            <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+              <div className="flex items-center justify-between min-h-[24px] mb-2">
+                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                  <span>Blog Structure Template</span>
+                </label>
+              </div>
               <select
                 value={selectedTemplateId}
                 onChange={(e) => setSelectedTemplateId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium shadow-2xs"
               >
                 {templates.map(tmpl => (
                   <option key={tmpl._id} value={tmpl._id}>
@@ -355,6 +327,51 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
               </select>
             </div>
           </div>
+
+          {showNewCategoryInput && (
+            <div className="flex items-center gap-2 p-3 bg-teal-50/60 border border-teal-200/80 rounded-xl">
+              <Layers className="w-4 h-4 text-[#008080] shrink-0" />
+              <input
+                type="text"
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleCreateCategory();
+                  }
+                }}
+                placeholder="Enter new WordPress category name..."
+                className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 text-slate-800"
+                disabled={isCreatingCategory}
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={handleCreateCategory}
+                disabled={isCreatingCategory || !newCategoryName.trim()}
+                className="px-3.5 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {isCreatingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Create Category'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowNewCategoryInput(false)}
+                className="px-2.5 py-1.5 text-xs text-slate-500 hover:text-slate-800 rounded-lg transition cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          {selectedCategoryId === 'auto' && !showNewCategoryInput && (
+            <div className="flex items-center gap-2 px-3.5 py-2 bg-teal-50/70 border border-teal-200/70 rounded-xl text-[11px] text-[#006666] font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+              <span>
+                <strong>Smart Category Mode:</strong> Each keyword automatically matches an existing WordPress category or creates a new one if needed.
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Step 2: Multi-line Keyword Input */}
