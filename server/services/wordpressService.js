@@ -553,11 +553,47 @@ async function updateCategory(site, categoryId, newName) {
   }
 }
 
+async function updateExistingPostFields(site, postJob) {
+  if (!postJob.wpPostId) return null;
+  const normalizedUrl = site.wpUrl.replace(/\/+$/, '');
+  const appPassword = decrypt(site.encryptedAppPassword);
+  const authHeaders = getAuthHeader(site.username, appPassword);
+
+  const payload = {
+    title: postJob.title || postJob.keyword,
+    slug: postJob.slug || undefined,
+    excerpt: postJob.metaDescription || ''
+  };
+  if (postJob.categoryId) {
+    payload.categories = [Number(postJob.categoryId)];
+  }
+  if (postJob.htmlContent) {
+    payload.content = postJob.htmlContent;
+  }
+
+  const res = await axios.post(
+    `${normalizedUrl}/wp-json/wp/v2/posts/${postJob.wpPostId}`,
+    payload,
+    {
+      headers: {
+        ...authHeaders,
+        'Content-Type': 'application/json'
+      },
+      timeout: 20000
+    }
+  );
+  return {
+    wpPostId: res.data.id,
+    wpLiveUrl: res.data.link
+  };
+}
+
 module.exports = {
   testAndSyncSite,
   uploadFeaturedImage,
   upsertScheduledPost,
   getPostStatus,
   createCategory,
-  updateCategory
+  updateCategory,
+  updateExistingPostFields
 };

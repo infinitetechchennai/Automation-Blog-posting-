@@ -319,7 +319,22 @@ router.put('/:id', async (req, res) => {
     if (status !== undefined) job.status = status;
 
     await job.save();
-    res.json(job);
+
+    // If post already exists on WordPress (published or scheduled), sync updated fields (category, title, content, etc.)
+    let wpSynced = false;
+    if (job.wpPostId && ['published', 'scheduled'].includes(job.status)) {
+      try {
+        const site = await Site.findById(job.siteId);
+        if (site) {
+          await wordpressService.updateExistingPostFields(site, job);
+          wpSynced = true;
+        }
+      } catch (wpErr) {
+        console.warn('[JobRoutes] WordPress field sync on save failed:', wpErr.message);
+      }
+    }
+
+    res.json({ ...job.toObject(), wpSynced });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }

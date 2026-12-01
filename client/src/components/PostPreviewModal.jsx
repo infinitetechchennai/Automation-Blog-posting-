@@ -290,7 +290,7 @@ export default function PostPreviewModal({ isOpen, onClose, job, sites = [], onS
     setErrorMessage(null);
     try {
       const currentHtml = getCurrentHtml();
-      await onSave(job._id, {
+      const saved = await onSave(job._id, {
         title,
         slug,
         metaDescription,
@@ -301,7 +301,7 @@ export default function PostPreviewModal({ isOpen, onClose, job, sites = [], onS
       });
       setHtmlContent(currentHtml);
       latestHtmlRef.current = currentHtml;
-      setActionMessage('Changes saved locally.');
+      setActionMessage(saved?.wpSynced ? 'Changes saved & synced to WordPress!' : 'Changes saved locally.');
       setTimeout(() => setActionMessage(null), 3000);
     } catch (err) {
       setErrorMessage(err.message || 'Failed to save post');
