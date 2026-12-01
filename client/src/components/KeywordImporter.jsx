@@ -22,7 +22,7 @@ import { sitesApi } from '../services/api';
 export default function KeywordImporter({ sites, templates, onImportSuccess, onNavigateSites, onSiteCategoriesUpdated }) {
   const [keywordText, setKeywordText] = useState('');
   const [selectedSiteId, setSelectedSiteId] = useState(sites[0]?._id || '');
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('auto');
   const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0]?._id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -175,7 +175,8 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
         keywords: parsedKeywords,
         siteId: selectedSiteId,
         templateId: selectedTemplateId,
-        categoryId: selectedCategoryId ? Number(selectedCategoryId) : null,
+        categoryId: selectedCategoryId === 'auto' ? 'auto' : (selectedCategoryId ? Number(selectedCategoryId) : null),
+        autoMatchCategory: selectedCategoryId === 'auto',
         generateNow,
         scheduleConfig
       });
@@ -293,6 +294,7 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080] text-slate-800 font-medium"
               >
+                <option value="auto">✨ Auto-Match / Create per Keyword</option>
                 <option value="">Default / Uncategorized</option>
                 {activeCategories.map(cat => (
                   <option key={cat.id} value={cat.id}>
@@ -300,6 +302,11 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
                   </option>
                 ))}
               </select>
+              {selectedCategoryId === 'auto' && !showNewCategoryInput && (
+                <p className="mt-1.5 text-[10px] text-[#006666] font-medium leading-snug">
+                  Automatically matches an existing category or creates one on WordPress for each keyword.
+                </p>
+              )}
               {showNewCategoryInput && (
                 <div className="mt-2 flex items-center gap-1.5">
                   <input

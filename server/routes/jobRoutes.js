@@ -8,6 +8,7 @@ const { decrypt } = require('../services/cryptoService');
 const { generateArticle, fetchAndUploadImage } = require('../services/aiService');
 const wordpressService = require('../services/wordpressService');
 const { syncDueScheduledJobs } = require('../services/syncService');
+const { resolveCategoriesForKeywords } = require('../services/categoryMatcher');
 
 // Helper to get active decrypted API keys
 async function getActiveApiKeys() {
@@ -184,7 +185,7 @@ router.get('/', async (req, res) => {
 
 // BULK CREATE jobs from multi-line keywords
 router.post('/bulk', async (req, res) => {
-  let { keywords, siteId, templateId, categoryId, generateNow, scheduleConfig } = req.body;
+  let { keywords, siteId, templateId, categoryId, autoMatchCategory, generateNow, scheduleConfig } = req.body;
 
   try {
     if (!siteId) {
@@ -214,6 +215,21 @@ router.post('/bulk', async (req, res) => {
       return res.status(400).json({ error: 'At least one valid keyword is required' });
     }
 
+    // Resolve per-keyword WordPress categories if auto-match mode is selected
+    const isAutoCategory = autoMatchCategory === true || categoryId === 'auto';
+    let keywordToCatId = new Map();
+    let updatedCategories = null;
+    if (isAutoCategory) {
+      const site = await Site.findById(siteId);
+      if (site) {
+        const resolved = await resolveCategoriesForKeywords(site, keywordList);
+        keywordToCatId = resolved.keywordToCatId;
+        if (resolved.siteModified) {
+          updatedCategories = site.categories;
+        }
+      }
+    }
+
     const createdJobs = [];
     for (let i = 0; i < keywordList.length; i++) {
       const kw = keywordList[i];
@@ -229,11 +245,15 @@ router.post('/bulk', async (req, res) => {
         }
       }
 
+      const resolvedCatId = isAutoCategory
+        ? (keywordToCatId.get(kw) || null)
+        : (categoryId ? Number(categoryId) : null);
+
       const job = new PostJob({
         siteId,
         templateId,
         keyword: kw,
-        categoryId: categoryId ? Number(categoryId) : null,
+        categoryId: resolvedCatId,
         scheduledAtUtc: scheduledAtUtc && !isNaN(scheduledAtUtc.getTime()) ? scheduledAtUtc : null,
         status: 'queued'
       });
@@ -258,6 +278,7 @@ router.post('/bulk', async (req, res) => {
       success: true,
       count: createdJobs.length,
       jobs: createdJobs,
+      updatedCategories,
       message: `Successfully imported ${createdJobs.length} keywords into the queue.`
     });
   } catch (error) {

@@ -187,6 +187,9 @@ export default function App() {
   // Handle bulk keyword import
   const handleImportSuccess = async (payload) => {
     const res = await jobsApi.createBulk(payload);
+    if (res.data?.updatedCategories && payload.siteId) {
+      setSites(prev => prev.map(s => s._id === payload.siteId ? { ...s, categories: res.data.updatedCategories } : s));
+    }
     addToast('success', 'Keywords Imported', res.data.message);
     setActiveTab('queue');
     fetchJobs();
