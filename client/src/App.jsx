@@ -9,8 +9,39 @@ import BulkSchedulerModal from './components/BulkSchedulerModal';
 import Toast from './components/Toast';
 import { sitesApi, templatesApi, jobsApi, settingsApi } from './services/api';
 
+const TAB_TO_PATH = {
+  queue: '/dashboard',
+  importer: '/keywords',
+  templates: '/templates',
+  wordpress: '/sites'
+};
+
+function getTabFromPath(pathname) {
+  const clean = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  if (clean === '/keywords' || clean === '/keyword' || clean === '/importer') return 'importer';
+  if (clean === '/templates' || clean === '/template') return 'templates';
+  if (clean === '/sites' || clean === '/wordpress' || clean === '/settings') return 'wordpress';
+  return 'queue';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('queue');
+  const [activeTab, setActiveTab] = useState(() => getTabFromPath(window.location.pathname));
+
+  const navigateToTab = useCallback((tabId) => {
+    setActiveTab(tabId);
+    const targetPath = TAB_TO_PATH[tabId] || '/dashboard';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ tab: tabId }, '', targetPath);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveTab(getTabFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [jobs, setJobs] = useState([]);
   const [stats, setStats] = useState(null);
   const [sites, setSites] = useState([]);
@@ -191,7 +222,7 @@ export default function App() {
       setSites(prev => prev.map(s => s._id === payload.siteId ? { ...s, categories: res.data.updatedCategories } : s));
     }
     addToast('success', 'Keywords Imported', res.data.message);
-    setActiveTab('queue');
+    navigateToTab('queue');
     fetchJobs();
   };
 
@@ -286,7 +317,7 @@ export default function App() {
       {/* Left Sidebar Navigation */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={navigateToTab}
         stats={stats}
       />
 
@@ -321,7 +352,7 @@ export default function App() {
               onDeleteJob={handleDeleteJob}
               onScheduleJob={handleScheduleJob}
               onOpenBulkScheduler={handleOpenBulkScheduler}
-              onNavigateImporter={() => setActiveTab('importer')}
+              onNavigateImporter={() => navigateToTab('importer')}
             />
           )}
 
@@ -330,7 +361,7 @@ export default function App() {
               sites={sites}
               templates={templates}
               onImportSuccess={handleImportSuccess}
-              onNavigateSites={() => setActiveTab('wordpress')}
+              onNavigateSites={() => navigateToTab('wordpress')}
               onSiteCategoriesUpdated={(siteId, categories) => {
                 setSites(prev => prev.map(s => s._id === siteId ? { ...s, categories } : s));
               }}
