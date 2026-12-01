@@ -288,7 +288,17 @@ export default function App() {
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               onRefresh={fetchJobs}
-              onOpenPreview={(job) => setPreviewJob(job)}
+              onOpenPreview={async (job) => {
+                setPreviewJob(job);
+                if (!job.htmlContent) {
+                  try {
+                    const res = await jobsApi.getById(job._id);
+                    setPreviewJob(res.data);
+                  } catch (err) {
+                    console.error('Error loading full job details:', err);
+                  }
+                }
+              }}
               onGenerateSingle={handleGenerateSingle}
               onGenerateAll={handleGenerateAll}
               onDeleteJob={handleDeleteJob}

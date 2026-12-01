@@ -162,9 +162,12 @@ router.get('/', async (req, res) => {
     }
 
     const jobs = await PostJob.find(filter)
+      .select('-htmlContent')
       .populate('siteId', 'name wpUrl')
       .populate('templateId', 'name')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .allowDiskUse(true)
+      .lean();
 
     res.json(jobs);
   } catch (error) {

@@ -69,4 +69,7 @@ const postJobSchema = new mongoose.Schema({
   timestamps: true
 });
 
+postJobSchema.index({ createdAt: -1 });
+postJobSchema.index({ status: 1, createdAt: -1 });
+
 module.exports = mongoose.model('PostJob', postJobSchema);
