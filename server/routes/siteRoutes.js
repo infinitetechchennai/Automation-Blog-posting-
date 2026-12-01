@@ -105,6 +105,38 @@ router.post('/:id/sync', async (req, res) => {
   }
 });
 
+// CREATE a new WordPress category directly on the site & save in DB
+router.post('/:id/categories', async (req, res) => {
+  const { name } = req.body;
+  if (!name || !String(name).trim()) {
+    return res.status(400).json({ error: 'Category name is required' });
+  }
+
+  try {
+    const site = await Site.findById(req.params.id);
+    if (!site) {
+      return res.status(404).json({ error: 'Site not found' });
+    }
+
+    const category = await wordpressService.createCategory(site, name);
+    const exists = (site.categories || []).some(c => c.id === category.id);
+    if (!exists) {
+      site.categories.push(category);
+      site.categories.sort((a, b) => a.name.localeCompare(b.name));
+      await site.save();
+    }
+
+    res.status(201).json({
+      success: true,
+      category,
+      categories: site.categories,
+      message: `Category "${category.name}" created on WordPress!`
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // UPDATE site
 router.put('/:id', async (req, res) => {
   const { name, wpUrl, username, appPassword } = req.body;

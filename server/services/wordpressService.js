@@ -484,9 +484,49 @@ async function getPostStatus(site, wpPostId) {
   };
 }
 
+async function createCategory(site, categoryName) {
+  const normalizedUrl = site.wpUrl.replace(/\/+$/, '');
+  const appPassword = decrypt(site.encryptedAppPassword);
+  const authHeaders = getAuthHeader(site.username, appPassword);
+  const cleanName = String(categoryName || '').trim();
+  if (!cleanName) throw new Error('Category name is required');
+
+  try {
+    const res = await axios.post(
+      `${normalizedUrl}/wp-json/wp/v2/categories`,
+      { name: cleanName },
+      {
+        headers: {
+          ...authHeaders,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      }
+    );
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      slug: res.data.slug
+    };
+  } catch (error) {
+    const code = error.response?.data?.code;
+    const existingId = error.response?.data?.data?.term_id;
+    if (code === 'term_exists' && existingId) {
+      return {
+        id: existingId,
+        name: cleanName,
+        slug: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      };
+    }
+    const msg = error.response?.data?.message || error.message;
+    throw new Error(`Failed to create WordPress category: ${msg}`);
+  }
+}
+
 module.exports = {
   testAndSyncSite,
   uploadFeaturedImage,
   upsertScheduledPost,
-  getPostStatus
+  getPostStatus,
+  createCategory
 };

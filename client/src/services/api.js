@@ -13,7 +13,8 @@ export const sitesApi = {
   update: (id, data) => api.put(`/sites/${id}`, data),
   delete: (id) => api.delete(`/sites/${id}`),
   testConnection: (data) => api.post('/sites/test-connection', data),
-  syncCategories: (id) => api.post(`/sites/${id}/sync`)
+  syncCategories: (id) => api.post(`/sites/${id}/sync`),
+  createCategory: (id, name) => api.post(`/sites/${id}/categories`, { name })
 };
 
 export const templatesApi = {

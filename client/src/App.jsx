@@ -314,6 +314,9 @@ export default function App() {
               templates={templates}
               onImportSuccess={handleImportSuccess}
               onNavigateSites={() => setActiveTab('wordpress')}
+              onSiteCategoriesUpdated={(siteId, categories) => {
+                setSites(prev => prev.map(s => s._id === siteId ? { ...s, categories } : s));
+              }}
             />
           )}
 

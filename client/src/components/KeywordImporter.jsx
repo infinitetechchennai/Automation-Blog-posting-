@@ -17,14 +17,42 @@ import {
 } from 'lucide-react';
 import WeeklyTimetableSelector from './WeeklyTimetableSelector';
 import { formatDualTime } from '../utils/timetableScheduler';
+import { sitesApi } from '../services/api';
 
-export default function KeywordImporter({ sites, templates, onImportSuccess, onNavigateSites }) {
+export default function KeywordImporter({ sites, templates, onImportSuccess, onNavigateSites, onSiteCategoriesUpdated }) {
   const [keywordText, setKeywordText] = useState('');
   const [selectedSiteId, setSelectedSiteId] = useState(sites[0]?._id || '');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0]?._id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  // Inline WordPress Category Creation
+  const [showNewCategoryInput, setShowNewCategoryInput] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+
+  const handleCreateCategory = async () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed || !selectedSiteId) return;
+    setIsCreatingCategory(true);
+    setError(null);
+    try {
+      const res = await sitesApi.createCategory(selectedSiteId, trimmed);
+      if (onSiteCategoriesUpdated && res.data?.categories) {
+        onSiteCategoriesUpdated(selectedSiteId, res.data.categories);
+      }
+      if (res.data?.category?.id) {
+        setSelectedCategoryId(String(res.data.category.id));
+      }
+      setNewCategoryName('');
+      setShowNewCategoryInput(false);
+    } catch (err) {
+      setError(err.response?.data?.error || err.message);
+    } finally {
+      setIsCreatingCategory(false);
+    }
+  };
 
   // Auto-Drip Scheduling States
   const [enableAutoSchedule, setEnableAutoSchedule] = useState(true);
@@ -222,10 +250,22 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
 
           {/* Category Selector */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-teal-600" />
-              WordPress Category
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-teal-600" />
+                WordPress Category
+              </label>
+              {selectedSiteId && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewCategoryInput(prev => !prev)}
+                  className="text-[11px] font-semibold text-teal-700 hover:text-teal-900 flex items-center gap-0.5 transition cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>New</span>
+                </button>
+              )}
+            </div>
             <select
               value={selectedCategoryId}
               onChange={(e) => setSelectedCategoryId(e.target.value)}
@@ -234,10 +274,37 @@ export default function KeywordImporter({ sites, templates, onImportSuccess, onN
               <option value="">Default / Uncategorized</option>
               {activeCategories.map(cat => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {String(cat.name || '').replace(/&amp;/g, '&')}
                 </option>
               ))}
             </select>
+            {showNewCategoryInput && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleCreateCategory();
+                    }
+                  }}
+                  placeholder="New category name..."
+                  className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-teal-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800"
+                  disabled={isCreatingCategory}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={handleCreateCategory}
+                  disabled={isCreatingCategory || !newCategoryName.trim()}
+                  className="px-2.5 py-1.5 text-xs font-semibold bg-[#008080] hover:bg-[#006666] text-white rounded-lg disabled:opacity-50 transition flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  {isCreatingCategory ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Add'}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Template Selector */}
