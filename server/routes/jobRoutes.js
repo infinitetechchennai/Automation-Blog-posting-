@@ -286,6 +286,150 @@ router.post('/bulk', async (req, res) => {
   }
 });
 
+// MANUAL CREATE blog post (Draft, Schedule, or Publish Immediately)
+router.post('/manual', async (req, res) => {
+  try {
+    let {
+      siteId,
+      templateId,
+      categoryId,
+      keyword,
+      title,
+      slug,
+      metaDescription,
+      htmlContent,
+      featuredImageUrl,
+      imageBase64,
+      filename,
+      action = 'draft', // 'draft' | 'future' | 'publish'
+      scheduledAtUtc
+    } = req.body;
+
+    if (!title || !String(title).trim()) {
+      return res.status(400).json({ error: 'Article Title is required.' });
+    }
+    if (!htmlContent || !String(htmlContent).trim()) {
+      return res.status(400).json({ error: 'Article Content is required.' });
+    }
+
+    const site = siteId ? await Site.findById(siteId) : await Site.findOne();
+    if (!site) {
+      return res.status(400).json({ error: 'Please connect a WordPress site first.' });
+    }
+
+    if (!templateId) {
+      const defaultTpl = await BlogTemplate.findOne({ isDefault: true }) || await BlogTemplate.findOne();
+      if (defaultTpl) templateId = defaultTpl._id;
+    }
+
+    const cleanTitle = String(title).trim();
+    const cleanKeyword = String(keyword || cleanTitle).trim();
+    const cleanSlug = String(slug || cleanTitle)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let finalImageUrl = featuredImageUrl ? String(featuredImageUrl).trim() : '';
+    let finalMediaId = null;
+
+    // Handle optional uploaded base64 image
+    if (imageBase64) {
+      const path = require('path');
+      const fs = require('fs');
+      const sharp = require('sharp');
+      const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+      let buffer = Buffer.from(base64Data, 'base64');
+      buffer = await sharp(buffer)
+        .resize(1200, 675, { fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 96, mozjpeg: true, chromaSubsampling: '4:4:4' })
+        .toBuffer();
+
+      const cleanFilename = (filename || cleanSlug || 'manual-post')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') + '-' + Date.now() + '.jpg';
+      const altText = cleanTitle;
+
+      if (site.wpUrl && site.username && site.encryptedAppPassword) {
+        try {
+          const uploadRes = await wordpressService.uploadFeaturedImage(
+            site,
+            buffer,
+            cleanFilename,
+            'image/jpeg',
+            altText
+          );
+          if (uploadRes && uploadRes.source_url) {
+            finalImageUrl = uploadRes.source_url;
+            finalMediaId = uploadRes.id;
+          }
+        } catch (wpErr) {
+          console.warn('[Manual Post] WP media upload warning:', wpErr.message);
+        }
+      }
+
+      if (!finalImageUrl) {
+        const uploadsDir = path.join(__dirname, '../public/uploads');
+        if (!fs.existsSync(uploadsDir)) {
+          fs.mkdirSync(uploadsDir, { recursive: true });
+        }
+        fs.writeFileSync(path.join(uploadsDir, cleanFilename), buffer);
+        finalImageUrl = `/uploads/${cleanFilename}`;
+      }
+    }
+
+    const job = new PostJob({
+      siteId: site._id,
+      templateId,
+      keyword: cleanKeyword,
+      title: cleanTitle,
+      slug: cleanSlug,
+      metaDescription: String(metaDescription || '').trim(),
+      htmlContent: String(htmlContent),
+      categoryId: categoryId ? Number(categoryId) : null,
+      featuredImageUrl: finalImageUrl,
+      featuredMediaId: finalMediaId,
+      scheduledAtUtc: scheduledAtUtc ? new Date(scheduledAtUtc) : null,
+      status: 'ready_to_schedule'
+    });
+
+    if (action === 'future' || action === 'publish') {
+      if (action === 'future' && (!job.scheduledAtUtc || isNaN(job.scheduledAtUtc.getTime()))) {
+        return res.status(400).json({ error: 'Valid scheduled date/time is required for scheduling.' });
+      }
+      const wpResult = await wordpressService.upsertScheduledPost(site, job, action);
+      job.wpPostId = wpResult.wpPostId;
+      job.wpLiveUrl = wpResult.wpLiveUrl;
+      if (action === 'future') {
+        job.status = 'scheduled';
+      } else {
+        job.status = 'published';
+        job.scheduledAtUtc = new Date();
+      }
+    }
+
+    await job.save();
+    await job.populate([
+      { path: 'siteId', select: 'name wpUrl' },
+      { path: 'templateId', select: 'name' }
+    ]);
+
+    res.status(201).json({
+      success: true,
+      job,
+      message:
+        action === 'publish'
+          ? 'Blog post published live to WordPress!'
+          : action === 'future'
+          ? `Blog post scheduled on WordPress for ${new Date(job.scheduledAtUtc).toUTCString()}`
+          : 'Blog post saved as draft locally.'
+    });
+  } catch (error) {
+    console.error('[Manual Post] Error:', error.message);
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // GET single job
 router.get('/:id', async (req, res) => {
   try {

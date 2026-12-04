@@ -30,6 +30,7 @@ export const jobsApi = {
   getStats: () => api.get('/jobs/stats'),
   getById: (id) => api.get(`/jobs/${id}`),
   createBulk: (data) => api.post('/jobs/bulk', data),
+  createManual: (data) => api.post('/jobs/manual', data),
   update: (id, data) => api.put(`/jobs/${id}`, data),
   delete: (id) => api.delete(`/jobs/${id}`),
   generateSingle: (id) => api.post(`/jobs/${id}/generate`),

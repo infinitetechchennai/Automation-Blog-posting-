@@ -5,7 +5,8 @@ import {
   BookTemplate, 
   Globe, 
   Sparkles, 
-  Layers
+  Layers,
+  PenSquare
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, stats }) {
@@ -15,6 +16,11 @@ export default function Sidebar({ activeTab, setActiveTab, stats }) {
       name: 'Dashboard & Queue',
       icon: LayoutDashboard,
       badge: stats?.ready_to_schedule ? `${stats.ready_to_schedule} ready` : null
+    },
+    {
+      id: 'manual',
+      name: 'Manual Blog Creator',
+      icon: PenSquare
     },
     {
       id: 'importer',

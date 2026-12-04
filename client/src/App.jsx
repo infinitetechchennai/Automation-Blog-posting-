@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from './components/Sidebar';
 import DashboardQueue from './components/DashboardQueue';
+import ManualBlogCreator from './components/ManualBlogCreator';
 import KeywordImporter from './components/KeywordImporter';
 import BlogTemplates from './components/BlogTemplates';
 import WordPressSettings from './components/WordPressSettings';
@@ -11,6 +12,7 @@ import { sitesApi, templatesApi, jobsApi, settingsApi } from './services/api';
 
 const TAB_TO_PATH = {
   queue: '/dashboard',
+  manual: '/create',
   importer: '/keywords',
   templates: '/templates',
   wordpress: '/sites'
@@ -18,6 +20,7 @@ const TAB_TO_PATH = {
 
 function getTabFromPath(pathname) {
   const clean = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  if (clean === '/create' || clean === '/manual' || clean === '/new') return 'manual';
   if (clean === '/keywords' || clean === '/keyword' || clean === '/importer') return 'importer';
   if (clean === '/templates' || clean === '/template') return 'templates';
   if (clean === '/sites' || clean === '/wordpress' || clean === '/settings') return 'wordpress';
@@ -353,6 +356,22 @@ export default function App() {
               onScheduleJob={handleScheduleJob}
               onOpenBulkScheduler={handleOpenBulkScheduler}
               onNavigateImporter={() => navigateToTab('importer')}
+            />
+          )}
+
+          {activeTab === 'manual' && (
+            <ManualBlogCreator
+              sites={sites}
+              templates={templates}
+              onCreated={(data) => {
+                addToast('success', 'Blog Post Created', data.message);
+                fetchJobs();
+                navigateToTab('queue');
+              }}
+              onNavigateSites={() => navigateToTab('wordpress')}
+              onSiteCategoriesUpdated={(siteId, categories) => {
+                setSites(prev => prev.map(s => s._id === siteId ? { ...s, categories } : s));
+              }}
             />
           )}
 

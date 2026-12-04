@@ -9,7 +9,7 @@ const postJobSchema = new mongoose.Schema({
   templateId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'BlogTemplate',
-    required: true
+    required: false
   },
   keyword: {
     type: String,
